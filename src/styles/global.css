@@ -331,7 +331,7 @@ html.transition-simple::view-transition-new(root) {
 
 .hero .portrait-caption {
   font-family: var(--font-mono);
-  font-size: clamp(8px, 2.6vw, 11px);
+  font-size: clamp(8px, 2.4vw, 11px);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted-on-ink);
@@ -339,7 +339,7 @@ html.transition-simple::view-transition-new(root) {
 }
 
 .hero .portrait-caption .coords {
-  margin-left: 16px;
+  margin-left: clamp(8px, 3vw, 16px);
 }
 
 /* ---------------------------------------------------------------
