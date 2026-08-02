@@ -1,0 +1,37 @@
+---
+interface Props {
+  slug: string;
+  title: string;
+  role: string;
+  year: string;
+  summary: string;
+  cover: string;
+  coverPosition?: string;
+}
+
+const { slug, title, role, year, summary, cover, coverPosition } = Astro.props;
+---
+
+<a class="work-card" href={`/work/${slug}/`} data-reveal>
+  <div class="thumb">
+    <img
+      src={cover}
+      alt={`${title} — cover image`}
+      loading="lazy"
+      style={coverPosition ? `object-position: ${coverPosition}` : undefined}
+      transition:name={`project-hero-${slug}`}
+    />
+    <svg class="trace-border" aria-hidden="true">
+      <path pathLength="100" />
+    </svg>
+  </div>
+  <div class="work-card-info">
+    <div class="meta-row">
+      <span>{role}</span>
+      <span class="divider-dot"></span>
+      <span>{year}</span>
+    </div>
+    <h3>{title}</h3>
+    <p>{summary}</p>
+  </div>
+</a>

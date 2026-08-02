@@ -1,0 +1,97 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Gallery from '../../components/Gallery.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const allWork = await getCollection('work');
+  // Hidden entries still get their own page (so old URLs keep working),
+  // but prev/next should only ever cycle through the visible set.
+  const visible = allWork
+    .filter((p) => !p.data.hidden)
+    .sort((a, b) => a.data.order - b.data.order);
+
+  return allWork.map((entry) => {
+    const index = visible.findIndex((p) => p.id === entry.id);
+    return {
+      params: { slug: entry.id },
+      props: {
+        entry,
+        prev: visible[index - 1] ?? visible[visible.length - 1],
+        next: visible[index + 1] ?? visible[0],
+      },
+    };
+  });
+}
+
+const { entry, prev, next } = Astro.props;
+const { Content } = await render(entry);
+const { title, role, year, summary, cover, coverPosition, gallery, sections } = entry.data;
+---
+
+<Layout title={title} description={summary} image={cover}>
+  <div class="back-nav" data-back-nav>
+    <div class="wrap back-nav-inner">
+      <a class="back-link" data-reveal style="transition-delay: 0.1s" href="/">
+        &larr; Home
+        <svg class="trace-border" aria-hidden="true">
+          <path pathLength="100" />
+        </svg>
+      </a>
+      <span class="back-nav-title">{title}</span>
+    </div>
+  </div>
+
+  <section class="project-hero">
+    <div class="project-hero-media" data-parallax>
+      <img
+        src={cover}
+        alt={`${title} — cover image`}
+        style={coverPosition ? `object-position: ${coverPosition}` : undefined}
+        transition:name={`project-hero-${entry.id}`}
+      />
+    </div>
+    <div class="project-hero-overlay" transition:name="hero-overlay"></div>
+    <div class="wrap project-hero-content">
+      <h1 class="display-block" data-reveal style="transition-delay: 0.25s">{title}</h1>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="project-meta" data-reveal style="transition-delay: 0.4s">
+      <span>{role}</span>
+      <span class="divider-dot"></span>
+      <span>{year}</span>
+    </div>
+    <div class="project-body" data-reveal style="transition-delay: 0.55s">
+      <Content />
+    </div>
+  </div>
+
+  <Gallery images={gallery} title={title} groupId={entry.id} />
+
+  {
+    sections.map((section, i) => (
+      <>
+        <div class="wrap work-section-head" data-reveal>
+          <span class="eyebrow">Featured Section</span>
+          <h2 class="display-block display-block--md">{section.heading}</h2>
+          {section.note && <p class="work-section-note">{section.note}</p>}
+        </div>
+        <Gallery
+          images={section.media}
+          title={`${title} — ${section.heading}`}
+          groupId={`${entry.id}-section-${i}`}
+          fill={section.fill}
+        />
+      </>
+    ))
+  }
+
+  <div class="wrap">
+    <div class="project-nav">
+      <a class="underline-hover" href={`/work/${prev.id}/`}>&larr; {prev.data.title}</a>
+      <a class="underline-hover" href={`/work/${next.id}/`}>{next.data.title} &rarr;</a>
+    </div>
+  </div>
+</Layout>

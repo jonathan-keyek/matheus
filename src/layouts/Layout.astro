@@ -1,0 +1,107 @@
+---
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+}
+
+const {
+  title,
+  description = "Matheus Peulen — designer, illustrator, and motion graphics editor.",
+  image = "/images/home-hero-image.jpg",
+} = Astro.props;
+
+const pageTitle = title === "Matheus Peulen" ? title : `${title} — Matheus Peulen`;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonicalURL} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+
+    <!-- Open Graph / social -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(image, Astro.site)} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Fonts: Big Shoulders Display (headlines) + Archivo (body) + Roboto Mono (labels/meta) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;1,400&family=Big+Shoulders+Display:wght@600;700;800&family=Roboto+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <script src="../scripts/scroll-effects.js"></script>
+    <script src="../scripts/justified-gallery.js"></script>
+    <script src="../scripts/lightbox.js"></script>
+    <script src="../scripts/fit-text.js"></script>
+    <script src="../scripts/trace-border.js"></script>
+    <script src="../scripts/copy-email.js"></script>
+    <ClientRouter />
+  </head>
+  <body>
+    <!-- Shared gradient for .trace-border strokes — defined once, referenced
+         via url(#trace-gradient) from every card/tile's own <path>. SVG
+         gradients default to objectBoundingBox units, so this renders
+         correctly relative to whichever element's stroke references it,
+         even though it physically lives here rather than in that element's
+         own <svg>. -->
+    <svg width="0" height="0" style="position: absolute;" aria-hidden="true">
+      <defs>
+        <linearGradient id="trace-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#ff6a00" />
+          <stop offset="65%" stop-color="#d95a00" />
+          <stop offset="100%" stop-color="#ff6a00" />
+        </linearGradient>
+      </defs>
+    </svg>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="footer" id="about">
+      <div class="wrap">
+        <h2 class="display-block" data-reveal data-fit-text>Let's make something</h2>
+        <p class="lede editorial-copy" data-reveal>
+          Designer, illustrator, and motion graphics editor working across brand,
+          social, and broadcast content for teams and organizations that need
+          their story told.
+        </p>
+        <p class="contact-line" data-reveal>
+          <a class="underline-hover" data-copy-email href="mailto:matheusjohn.peulen@gmail.com">matheusjohn.peulen@gmail.com</a>
+        </p>
+        <div class="legal">
+          <span>&copy; {new Date().getFullYear()} Matheus Peulen</span>
+          <span>Denver, CO</span>
+        </div>
+      </div>
+    </footer>
+
+    <div class="lightbox" id="lightbox" aria-hidden="true">
+      <button type="button" class="lightbox-close" aria-label="Close">&times;</button>
+      <button type="button" class="lightbox-prev" aria-label="Previous image">&larr;</button>
+      <button type="button" class="lightbox-next" aria-label="Next image">&rarr;</button>
+      <figure class="lightbox-figure">
+        <img class="lightbox-img" src="" alt="" />
+        <video class="lightbox-video" controls playsinline hidden></video>
+        <figcaption class="lightbox-caption"></figcaption>
+      </figure>
+      <div class="lightbox-counter"></div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

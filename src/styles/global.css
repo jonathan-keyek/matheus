@@ -1,0 +1,1024 @@
+/* ---------------------------------------------------------------
+   Design tokens
+   True-black stage with one vivid working accent. Every color
+   below is verified against its intended background for WCAG AA
+   (body text) or AAA (accents, large type) contrast — see the
+   ratios noted alongside each.
+------------------------------------------------------------------ */
+:root {
+  --ink: #000000;
+  --ink-2: #0d0d0d;
+  --paper: #f5f5f3; /* ~18.4:1 on --ink */
+  --orange: #ff6a00; /* ~7.1:1 on --ink (AAA) */
+  --orange-dark: #d95a00; /* --orange at 85% brightness (15% darker) */
+  --red: #e8432f;
+  --muted-on-ink: #9a9a9a; /* ~7.5:1 on --ink (AAA) */
+  --line-on-ink: rgba(245, 245, 243, 0.16);
+
+  --font-display: "Big Shoulders Display", "Arial Narrow", sans-serif;
+  --font-body: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Roboto Mono", "SFMono-Regular", Consolas, monospace;
+
+  --measure: 62ch;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--ink);
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: inherit;
+}
+
+.wrap {
+  max-width: 80vw;
+  margin-inline: auto;
+}
+
+@media (max-width: 900px) {
+  .wrap {
+    max-width: 90vw;
+  }
+}
+
+@media (max-width: 520px) {
+  .wrap {
+    max-width: 94vw;
+  }
+}
+
+/* Break a section's content out to full viewport width */
+.bleed {
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted-on-ink);
+}
+
+.eyebrow.on-ink {
+  color: var(--muted-on-ink);
+}
+
+/* Massive heavy-condensed section-divider headline */
+.display-block {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: clamp(56px, 14vw, 160px);
+  line-height: 0.85;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.display-block--md {
+  font-size: clamp(40px, 8vw, 88px);
+}
+
+/* Centered, narrow-measure editorial copy block */
+.editorial-copy {
+  max-width: var(--measure);
+  margin-inline: auto;
+  text-align: center;
+}
+
+/* Scroll-triggered reveal (progressively enhanced by scroll-effects.js) */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Visible focus state — kept even where hover styles are custom */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.001ms !important;
+  }
+}
+
+/* Animated underline: an orange bar that sweeps in left-to-right on
+   hover/focus, instead of a static line. */
+.underline-hover {
+  position: relative;
+  text-decoration: none;
+}
+
+.underline-hover::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 1px;
+  background: var(--orange);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s ease;
+}
+
+.underline-hover:hover::after,
+.underline-hover:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* ---------------------------------------------------------------
+   Page transitions (Astro ClientRouter / View Transitions API)
+------------------------------------------------------------------ */
+::view-transition-group(*) {
+  animation-duration: 0.5s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.4s;
+  animation-timing-function: ease;
+}
+
+@keyframes fade-out-to-black {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-in-from-black {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes overlay-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Project hero's dark gradient is its own named transition group. It's
+   deliberately shorter than the image's own size morph (0.5s above) and
+   front-loaded with ease-out, so the fade is essentially fully built in
+   *before* the shared-element resize settles — the viewer should never
+   catch the image at full/near-full size with its hard bottom edge not
+   yet faded to black. */
+::view-transition-new(hero-overlay) {
+  animation: overlay-fade-in 0.32s ease-out backwards;
+}
+
+/* Simplified reverse transition (project → home): a plain sequential
+   fade through black, no shared-element morph, no scroll matching —
+   set on <html> right before navigating (see page-transitions.js). */
+html.transition-simple::view-transition-old(root) {
+  animation: fade-out-to-black 0.2s ease-in forwards;
+}
+
+html.transition-simple::view-transition-new(root) {
+  animation: fade-in-from-black 0.22s ease-out 0.18s backwards;
+}
+
+/* ---------------------------------------------------------------
+   Lettermark — logo mark, top of hero, shares the .wrap container
+------------------------------------------------------------------ */
+.lettermark-row {
+  position: absolute;
+  top: 24px;
+  left: 0;
+  right: 0;
+  z-index: 2;
+}
+
+.lettermark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  border: 1px solid rgba(245, 245, 243, 0.35);
+  border-radius: 2px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--paper);
+  text-decoration: none;
+  backdrop-filter: blur(2px);
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.lettermark:hover {
+  color: var(--orange);
+  border-color: var(--orange);
+}
+
+/* ---------------------------------------------------------------
+   Hero — full-bleed cinematic portrait with overlaid title
+------------------------------------------------------------------ */
+.hero {
+  position: relative;
+  min-height: 92vh;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  color: var(--paper);
+}
+
+.hero-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.hero-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--ink-2);
+  will-change: transform;
+}
+
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.86) 18%,
+    rgba(0, 0, 0, 0.55) 42%,
+    rgba(0, 0, 0, 0.2) 70%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  padding-block: 0 72px;
+  width: 100%;
+}
+
+.hero h1 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: clamp(64px, 13vw, 200px);
+  line-height: 0.88;
+  letter-spacing: -0.02em;
+  margin: 0 0 24px;
+}
+
+.hero .lede {
+  max-width: 46ch;
+  font-size: clamp(17px, 1.6vw, 20px);
+  color: var(--paper);
+  opacity: 0.86;
+  margin: 0 0 28px;
+}
+
+.hero .lede a {
+  color: var(--orange);
+}
+
+.hero .portrait-caption {
+  display: flex;
+  gap: 16px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-on-ink);
+}
+
+/* ---------------------------------------------------------------
+   Work grid — full-bleed stacked editorial cards
+------------------------------------------------------------------ */
+.section {
+  padding-block: 120px;
+}
+
+.section-head {
+  margin-bottom: 32px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line-on-ink);
+}
+
+.work-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 88px;
+}
+
+.work-card {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+
+.work-card .thumb {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--ink-2);
+}
+
+.work-card .thumb::before,
+.mosaic-item::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgba(0, 0, 0, 0.08);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.work-card:hover .thumb::before,
+.work-card:focus-visible .thumb::before,
+.mosaic-item:hover::before,
+.mosaic-item:focus-visible::before {
+  opacity: 1;
+}
+
+.work-card .thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.work-card:hover .thumb img {
+  transform: scale(1.03);
+}
+
+/* Trace-border hover — an SVG perimeter trace instead of a plain inset
+   box-shadow. Driven entirely by trace-border.js (Web Animations API):
+   hover/focus in draws the border clockwise from the top-left corner over
+   1s; hover/focus out doesn't reverse that draw — it continues animating
+   stroke-dashoffset in the same direction, which (given the dasharray
+   below) makes the tail sweep forward to meet the head instead of the
+   head retreating. A plain CSS transition can't produce that asymmetric
+   in/out behavior, hence JS. `pathLength` normalizes the path to exactly
+   100 units regardless of the container's actual size/aspect, so one
+   dasharray/dashoffset pair works for any box (16:9 cards, arbitrary-
+   aspect mosaic tiles, whatever) — and non-scaling-stroke keeps the line
+   a constant width even though the viewBox itself is stretched
+   non-uniformly to fill that box exactly. */
+.trace-border {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.trace-border path {
+  fill: none;
+  stroke: url(#trace-gradient);
+  stroke-width: 8;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  /* Belt-and-suspenders on top of the dashoffset math: opacity:0 at rest
+     guarantees literally nothing renders by default, independent of any
+     dash-boundary/corner antialiasing quirk. trace-border.js flips this
+     to 1 the moment a draw-in starts, and back to 0 only once a shrink
+     has fully finished (not throughout the shrink itself, which still
+     needs to be visible). */
+  opacity: 0;
+}
+
+/* Hero cards (the big homepage work-card thumbnails) get a noticeably
+   thicker trace than in-page gallery tiles, given their larger scale. */
+.work-card .trace-border path {
+  stroke-width: 16;
+}
+
+/* The back button's own 1px static border sits at its border-box edge,
+   which is 1px outside the padding box that inset:0 normally aligns to —
+   so without this the trace would sit visibly inset from the button's
+   actual visible edge. Expanding by that same 1px on every side (letting
+   width/height go back to auto so the inset alone drives sizing) puts it
+   exactly on the true outer edge instead. */
+.back-link .trace-border {
+  inset: -1px;
+  width: auto;
+  height: auto;
+}
+
+.back-link .trace-border path {
+  stroke-width: 2;
+}
+
+.work-card .work-card-info {
+  padding-block: 32px 0;
+}
+
+.work-card .meta-row {
+  display: flex;
+  width: 50%;
+  gap: 10px;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-on-ink);
+}
+
+.work-card .meta-row .divider-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--orange);
+}
+
+.work-card h3 {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  font-weight: 800;
+  font-size: clamp(40px, 8vw, 88px);
+  line-height: 0.85;
+  margin: 20px 0 20px;
+  letter-spacing: -0.02em;
+}
+
+.work-card p {
+  margin: 0;
+  width: 50%;
+  color: var(--muted-on-ink);
+}
+
+@media (max-width: 900px) {
+  .work-card .meta-row,
+  .work-card p {
+    width: 100%;
+  }
+}
+
+.work-grid[data-reveal-group] .work-card:nth-child(2) {
+  transition-delay: 0.06s;
+}
+.work-grid[data-reveal-group] .work-card:nth-child(3) {
+  transition-delay: 0.12s;
+}
+.work-grid[data-reveal-group] .work-card:nth-child(4) {
+  transition-delay: 0.18s;
+}
+.work-grid[data-reveal-group] .work-card:nth-child(5) {
+  transition-delay: 0.24s;
+}
+.work-grid[data-reveal-group] .work-card:nth-child(6) {
+  transition-delay: 0.3s;
+}
+
+/* ---------------------------------------------------------------
+   About / footer strip
+------------------------------------------------------------------ */
+.footer {
+  background: var(--ink);
+  color: var(--paper);
+  padding-block: 96px 32px;
+  border-top: 1px solid var(--line-on-ink);
+}
+
+.footer .wrap {
+  text-align: center;
+}
+
+.footer h2 {
+  margin: 0 0 24px;
+}
+
+.footer .lede {
+  opacity: 0.86;
+  margin: 0 auto 28px;
+}
+
+.footer .contact-line {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 15px;
+}
+
+.footer .contact-line a {
+  color: var(--orange);
+}
+
+.footer .legal {
+  margin-top: 56px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line-on-ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-on-ink);
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---------------------------------------------------------------
+   Project page
+------------------------------------------------------------------ */
+.project-hero {
+  position: relative;
+  min-height: 78vh;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  color: var(--paper);
+}
+
+.project-hero-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--ink-2);
+}
+
+.project-hero-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  will-change: transform;
+}
+
+.project-hero-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.88) 16%,
+    rgba(0, 0, 0, 0.55) 42%,
+    rgba(0, 0, 0, 0.18) 72%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+
+.project-hero-content {
+  position: relative;
+  z-index: 2;
+  padding-block: 0 64px;
+  width: 100%;
+}
+
+.project-meta {
+  display: flex;
+  width: 50%;
+  gap: 10px;
+  align-items: center;
+  margin: 48px 0 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-on-ink);
+}
+
+@media (max-width: 900px) {
+  .project-meta {
+    width: 100%;
+  }
+}
+
+.project-meta .divider-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--orange);
+}
+
+.project-hero h1 {
+  margin: 0;
+}
+
+.back-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  padding-block: 22px;
+  background: transparent;
+  transition: background-color 0.3s ease, backdrop-filter 0.3s ease;
+}
+
+.back-nav.scrolled {
+  background: rgba(0, 0, 0, 0.86);
+  backdrop-filter: blur(8px);
+}
+
+.back-nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.back-link {
+  position: relative;
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
+  /* Same treatment as .toast — needed while the nav itself is still
+     transparent (floating over the hero image), so the button stays
+     legible against whatever's underneath. Once .scrolled kicks in the
+     whole header already has a background, so this backs off below. */
+  padding: 10px 16px;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--line-on-ink);
+  border-radius: 8px;
+  transition: background 0.3s ease, backdrop-filter 0.3s ease,
+    border-color 0.3s ease, color 0.15s ease;
+}
+
+.back-nav.scrolled .back-link {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-color: transparent;
+}
+
+.back-link:hover {
+  color: var(--paper);
+}
+
+.back-nav-title {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-on-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.back-nav.scrolled .back-nav-title {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.project-body {
+  padding-block: 72px;
+  max-width: var(--measure);
+  font-size: 19px;
+}
+
+.project-body p {
+  margin: 0 0 22px;
+}
+
+/* Dedicated sub-section header — used when a project folder has a
+   meaningful sub-collection (a specific season, campaign, or year) that
+   deserves its own break in the page rather than blending into the main
+   gallery. Reuses the same eyebrow + big condensed headline pairing as
+   the project hero itself, just sized down and inline in the page flow. */
+.work-section-head {
+  max-width: 80vw;
+  margin: 112px auto 0;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line-on-ink);
+}
+
+.work-section-head .eyebrow {
+  display: block;
+  margin-bottom: 12px;
+}
+
+.work-section-head h2 {
+  margin: 0;
+}
+
+.work-section-note {
+  max-width: var(--measure);
+  margin: 18px 0 0;
+  color: var(--muted-on-ink);
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+@media (max-width: 900px) {
+  .work-section-head {
+    max-width: 90vw;
+  }
+}
+
+/* ---------------------------------------------------------------
+   Mosaic gallery — justified layout (the Google Photos / Flickr
+   technique). Every tile keeps its source photo's real aspect
+   ratio (--ar, read from the file at build time); flexbox wraps
+   tiles into rows and stretches each row to fill the container
+   exactly, so the grid is always gapless and edge-to-edge, at
+   any viewport width, with zero JS and zero forced crops.
+------------------------------------------------------------------ */
+.mosaic {
+  --row-h: 560px;
+  max-width: 80vw;
+  margin-inline: auto;
+  margin-block: 48px 88px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.mosaic-item {
+  display: block;
+  height: var(--row-h);
+  aspect-ratio: var(--ar);
+  flex-grow: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: var(--ink-2);
+  cursor: zoom-in;
+  overflow: hidden;
+  position: relative;
+}
+
+.mosaic-item img,
+.mosaic-item video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.5s ease;
+}
+
+.mosaic-item:hover img,
+.mosaic-item:hover video {
+  transform: scale(1.03);
+}
+
+/* Small play glyph in the corner of autoplaying video tiles — signals
+   there's sound/controls waiting in the lightbox, since the thumbnail
+   itself plays silently. */
+.mosaic-play {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(3px);
+  color: var(--paper);
+  pointer-events: none;
+}
+
+
+@media (max-width: 900px) {
+  .mosaic {
+    --row-h: 400px;
+    max-width: 90vw;
+  }
+}
+
+@media (max-width: 520px) {
+  .mosaic {
+    --row-h: 300px;
+    max-width: 94vw;
+    gap: 8px;
+  }
+}
+
+/* ---------------------------------------------------------------
+   Lightbox
+------------------------------------------------------------------ */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.96);
+  padding: 40px;
+}
+
+.lightbox.is-open {
+  display: flex;
+}
+
+.lightbox-figure {
+  max-width: min(1100px, 90vw);
+  max-height: 86vh;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.lightbox-img,
+.lightbox-video {
+  max-width: 100%;
+  max-height: 78vh;
+  width: auto;
+  object-fit: contain;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+}
+
+.lightbox-caption {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-on-ink);
+  text-align: center;
+}
+
+.lightbox-counter {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--muted-on-ink);
+}
+
+.lightbox-close,
+.lightbox-prev,
+.lightbox-next {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--line-on-ink);
+  background: transparent;
+  color: var(--paper);
+  font-size: 20px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.lightbox-close:hover,
+.lightbox-prev:hover,
+.lightbox-next:hover {
+  border-color: var(--orange);
+  color: var(--orange);
+}
+
+.lightbox-close {
+  top: 24px;
+  right: 24px;
+}
+
+.lightbox-prev {
+  left: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.lightbox-next {
+  right: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+@media (max-width: 640px) {
+  .lightbox {
+    padding: 16px;
+  }
+
+  .lightbox-prev {
+    left: 8px;
+  }
+
+  .lightbox-next {
+    right: 8px;
+  }
+
+  .lightbox-close {
+    top: 12px;
+    right: 12px;
+  }
+}
+
+.project-nav {
+  border-top: 1px solid var(--line-on-ink);
+  padding-block: 28px 56px;
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.project-nav a {
+  text-decoration: none;
+  color: var(--muted-on-ink);
+}
+
+.project-nav a:hover {
+  color: var(--paper);
+}
+
+/* ---------------------------------------------------------------
+   Toast — brief bottom-center confirmation (e.g. "Copied email!")
+------------------------------------------------------------------ */
+.toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  z-index: 100;
+  transform: translate(-50%, 20px);
+  padding: 12px 22px;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--line-on-ink);
+  border-radius: 8px;
+  color: var(--paper);
+  font-family: var(--font-body);
+  font-size: 14px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}

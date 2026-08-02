@@ -1,0 +1,56 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { getCollection } from 'astro:content';
+
+const allWork = await getCollection('work');
+const work = allWork
+  .filter((p) => !p.data.hidden)
+  .sort((a, b) => a.data.order - b.data.order);
+---
+
+<Layout title="Matheus Peulen">
+  <section class="hero">
+    <div class="hero-media">
+      <img src="/images/home-hero-image.jpg" alt="Abstract orange gradient background" data-hero-zoom />
+    </div>
+    <div class="hero-overlay"></div>
+    <div class="wrap lettermark-row">
+      <a class="lettermark" href="/" aria-label="Matheus Peulen — Home">MP</a>
+    </div>
+    <div class="wrap hero-content">
+      <h1 data-reveal>Matheus Peulen</h1>
+      <p class="lede" data-reveal>
+        I'm a designer, illustrator, and motion graphics editor helping teams
+        get their brand message in front of the right audience — on the
+        feed, on the broadcast, and everywhere in between.
+        Reach out at <a class="underline-hover" data-copy-email href="mailto:matheusjohn.peulen@gmail.com">matheusjohn.peulen@gmail.com</a>.
+      </p>
+      <div class="portrait-caption" data-reveal>
+        <span>Graphic Design // Motion // Brand //</span>
+        <span>39.7392 x 104.9850</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="work">
+    <div class="wrap section-head">
+      <span class="eyebrow">{work.length} Projects</span>
+    </div>
+    <div class="work-grid wrap" data-reveal-group>
+      {
+        work.map((project) => (
+          <ProjectCard
+            slug={project.id}
+            title={project.data.title}
+            role={project.data.role}
+            year={project.data.year}
+            summary={project.data.summary}
+            cover={project.data.cover}
+            coverPosition={project.data.coverPosition}
+          />
+        ))
+      }
+    </div>
+  </section>
+</Layout>

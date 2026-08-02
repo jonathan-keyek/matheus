@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir -p /Users/jonathan.keyek/Downloads/matheus-portfolio/.claude)",
+      "Bash(npm install *)",
+      "Bash(npm config *)",
+      "Read(//Users/jonathan.keyek/**)",
+      "Bash(node -e \"const pkg=require\\('./node_modules/astro/package.json'\\); console.log\\(Object.keys\\(pkg.exports\\).filter\\(k=>k.includes\\('transition'\\)\\)\\)\")",
+      "Bash(astro dev *)",
+      "Bash(npx astro *)",
+      "Bash(unzip -l \"2022 Playoffs Update.zip\")",
+      "Bash(unzip -l \"2026 Updates.zip\")",
+      "Bash(unzip -l \"2026 Updates \\(1\\).zip\")",
+      "Bash(unzip -l matheus-portfolio.zip)",
+      "Bash(sips -g pixelWidth -g pixelHeight \"/Users/jonathan.keyek/Downloads/matheus-portfolio/public/images/work/denver-nuggets/DN-2324-Jok-TD-4x5.png\")",
+      "Bash(sips -g pixelWidth -g pixelHeight \"/Users/jonathan.keyek/Downloads/matheus-portfolio/public/images/work/colorado-avalanche-sc/CA-2122-SCT_Trophy-16x9.png\")",
+      "Bash(chmod +x /private/tmp/claude-502/-Users-jonathan-keyek-Downloads-matheus-portfolio/20ed94bb-a08a-4c50-a03f-1ab358e78154/scratchpad/optimize.sh)",
+      "Bash(bash /private/tmp/claude-502/-Users-jonathan-keyek-Downloads-matheus-portfolio/20ed94bb-a08a-4c50-a03f-1ab358e78154/scratchpad/optimize.sh)",
+      "Bash(curl -s http://localhost:4321/)",
+      "Bash(curl -s http://localhost:4321/work/greek-festival-2026/)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:4321/work/greek-festival-2026/)",
+      "Bash(find /private/tmp/claude-502 -newer /Users/jonathan.keyek/Downloads/matheus-portfolio/CLAUDE.md -type f \\\\\\( -iname \"*.png\" -o -iname \"*.jpg\" -o -iname \"*.jpeg\" \\\\\\) 2>/dev/null | tail -20 *)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code} %{content_type} %{size_download}\\\\n\" http://localhost:4321/images/hero-portrait.jpg)",
+      "Bash(curl -s http://localhost:4321/work/colorado-avalanche/)",
+      "Bash(grep -oE 'project-nav.{0,400}')",
+      "Bash(brew install *)",
+      "Bash(node -e ' *)",
+      "Bash(node /private/tmp/claude-502/-Users-jonathan-keyek-Downloads-matheus-portfolio/20ed94bb-a08a-4c50-a03f-1ab358e78154/scratchpad/optimize2.mjs)",
+      "Bash(npm run *)",
+      "Bash(find /Users/jonathan.keyek -maxdepth 6 '\\(' -iname DGF-Horizontal-1.png -o -iname DGF-Vertical-1*.png -o -iname 'Glendale Jumbotron*.png' -o -iname 2025-Draft-Postcard*.jpg -o -iname 2025-GreekFest-Poster*.jpg -o -iname 2026-GreekFest-poster-60th-annual-wreath*.jpg -o -iname 2026-GreekFest-poster-limit-text*.jpg '\\)')",
+      "Bash(sips -g pixelWidth -g pixelHeight public/images/work/thesis/thesis-cover.jpg)",
+      "Bash(sips -g pixelWidth -g pixelHeight public/images/work/colorado-mammoth/mammoth-lockscreen-coates.jpg)",
+      "Bash(python3 -c \"import PIL; print\\('PIL available:', PIL.__version__\\)\")",
+      "Bash(python3 -c \"from PIL import Image; print\\('Image module OK'\\)\")",
+      "Bash(python3 -c ' *)",
+      "Bash(unzip -l \"ezgif-7969af3f9aa0836f-png-split.zip\")",
+      "Bash(python3 -c \"from PIL import Image; im = Image.open\\('/Users/jonathan.keyek/Downloads/ezgif-7e8ad5d02b0f63d9.gif'\\); print\\('frames:', im.n_frames\\); print\\('size:', im.size\\)\")",
+      "Bash(git -C /Users/jonathan.keyek/Downloads/matheus-portfolio status)",
+      "Bash(gh auth *)"
+    ]
+  }
+}

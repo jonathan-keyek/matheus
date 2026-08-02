@@ -1,0 +1,90 @@
+---
+import { getImageDimensions } from "../lib/imageSize";
+
+// A gallery item is either a plain image path, or an object (needed for
+// videos, or to override the auto-read aspect ratio).
+type MediaItem = string | { src: string; type?: "image" | "video"; ratio?: string };
+
+interface Props {
+  images: MediaItem[];
+  title: string;
+  groupId: string;
+  // When true, the last (and possibly only) row always stretches to fill
+  // the full container width, even if that means an unusually tall row —
+  // for small, deliberate sections (e.g. a 2-poster section) where a
+  // half-empty row reads as broken rather than intentional.
+  fill?: boolean;
+}
+
+const { images, title, groupId, fill = false } = Astro.props;
+
+// Real aspect ratio per item (read from the file itself — images via their
+// header bytes, video via its MP4 tkhd box), fed to a CSS flex "justified
+// gallery": each row stretches to fill the container exactly, so there's
+// never a gap, and every tile keeps its source's actual shape instead of a
+// forced crop.
+const items = images.map((entry, i) => {
+  const src = typeof entry === "string" ? entry : entry.src;
+  const type = typeof entry === "string" ? "image" : entry.type ?? "image";
+  const { width, height } = getImageDimensions(src);
+  return {
+    src,
+    type,
+    width,
+    height,
+    alt: `${title} — gallery ${type === "video" ? "video" : "image"} ${i + 1}`,
+  };
+});
+---
+
+{
+  items.length > 0 && (
+    <div class="mosaic" data-mosaic data-mosaic-fill={fill ? "true" : undefined}>
+      {items.map((item) => (
+        <button
+          type="button"
+          class="mosaic-item"
+          style={`--ar:${item.width}/${item.height}`}
+          data-lightbox
+          data-lightbox-group={groupId}
+          data-lightbox-src={item.src}
+          data-lightbox-alt={item.alt}
+          data-lightbox-type={item.type}
+          data-reveal
+        >
+          {item.type === "video" ? (
+            <>
+              <video
+                src={item.src}
+                width={item.width}
+                height={item.height}
+                autoplay
+                muted
+                loop
+                playsinline
+                preload="metadata"
+              />
+              <span class="mosaic-play" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20">
+                  <path d="M8 5v14l11-7z" fill="currentColor" />
+                </svg>
+              </span>
+            </>
+          ) : (
+            <img
+              src={item.src}
+              alt={item.alt}
+              width={item.width}
+              height={item.height}
+              loading="lazy"
+              decoding="async"
+            />
+          )}
+          <svg class="trace-border" aria-hidden="true">
+            <path pathLength="100" />
+          </svg>
+        </button>
+      ))}
+    </div>
+  )
+}
