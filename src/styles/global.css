@@ -330,13 +330,16 @@ html.transition-simple::view-transition-new(root) {
 }
 
 .hero .portrait-caption {
-  display: flex;
-  gap: 16px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: clamp(8px, 2.6vw, 11px);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted-on-ink);
+  white-space: nowrap;
+}
+
+.hero .portrait-caption .coords {
+  margin-left: 16px;
 }
 
 /* ---------------------------------------------------------------
@@ -448,22 +451,6 @@ html.transition-simple::view-transition-new(root) {
    thicker trace than in-page gallery tiles, given their larger scale. */
 .work-card .trace-border path {
   stroke-width: 16;
-}
-
-/* The back button's own 1px static border sits at its border-box edge,
-   which is 1px outside the padding box that inset:0 normally aligns to —
-   so without this the trace would sit visibly inset from the button's
-   actual visible edge. Expanding by that same 1px on every side (letting
-   width/height go back to auto so the inset alone drives sizing) puts it
-   exactly on the true outer edge instead. */
-.back-link .trace-border {
-  inset: -1px;
-  width: auto;
-  height: auto;
-}
-
-.back-link .trace-border path {
-  stroke-width: 2;
 }
 
 .work-card .work-card-info {
@@ -692,23 +679,28 @@ html.transition-simple::view-transition-new(root) {
      whole header already has a background, so this backs off below. */
   padding: 10px 16px;
   background: rgba(0, 0, 0, 0.4);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(4px);
   border: 1px solid var(--line-on-ink);
   border-radius: 8px;
-  transition: background 0.3s ease, backdrop-filter 0.3s ease,
-    border-color 0.3s ease, color 0.15s ease;
+  text-decoration: none;
+  transition: background 0.2s ease, backdrop-filter 0.3s ease,
+    border-color 0.2s ease, color 0.15s ease;
 }
 
 .back-nav.scrolled .back-link {
   background: transparent;
   backdrop-filter: none;
-  -webkit-backdrop-filter: none;
   border-color: transparent;
 }
 
+/* Higher specificity than .back-nav.scrolled .back-link above, so hover
+   always wins solid orange regardless of scroll state. */
+.back-nav.scrolled .back-link:hover,
 .back-link:hover {
-  color: var(--paper);
+  background: var(--orange);
+  border-color: var(--orange);
+  color: #000;
+  backdrop-filter: none;
 }
 
 .back-nav-title {
@@ -1009,8 +1001,7 @@ html.transition-simple::view-transition-new(root) {
   transform: translate(-50%, 20px);
   padding: 12px 22px;
   background: rgba(0, 0, 0, 0.8);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(4px);
   border: 1px solid var(--line-on-ink);
   border-radius: 8px;
   color: var(--paper);
@@ -1045,7 +1036,6 @@ html.transition-simple::view-transition-new(root) {
   border-radius: 50%;
   background: rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;

@@ -5,13 +5,11 @@ const EASE = 'cubic-bezier(0.65, 0, 0.35, 1)';
 const FADE_MS = 300;
 
 // Corner radius per element type — keep in sync with the border-radius
-// values on .work-card .thumb / .mosaic-item / .back-link in global.css.
-// Hardcoded rather than read from computed style since it's simpler and
-// this is a tightly-scoped, small mapping.
+// values on .work-card .thumb / .mosaic-item in global.css. Hardcoded
+// rather than read from computed style since it's simpler and this is a
+// tightly-scoped, small mapping.
 function radiusFor(el) {
-  if (el.classList.contains('work-card')) return 6;
-  if (el.classList.contains('back-link')) return 8;
-  return 2;
+  return el.classList.contains('work-card') ? 6 : 2;
 }
 
 // Separate maps for the dash-draw animation and an interrupted-draw fade,
@@ -136,12 +134,6 @@ function sizeTraceBorder(el, svg, path) {
   // Sizing against the wrong (taller) box was the actual cause of the
   // "disconnected lines": the path's bottom edge landed well past the
   // visible SVG's clipped bounds, i.e. off the image entirely.
-  // getBoundingClientRect() returns the *border* box, which for
-  // .back-link (with its own 1px static border) is already exactly the
-  // size that element's edge-flush trace-border SVG expands to fill via
-  // `inset: -1px` in global.css — no extra math needed here, since that
-  // negative inset is what does the expanding; this just needs to match
-  // whatever size the SVG actually ends up rendered at.
   const { width, height } = svg.parentElement.getBoundingClientRect();
   if (!width || !height) return;
   svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
@@ -149,7 +141,7 @@ function sizeTraceBorder(el, svg, path) {
 }
 
 function initTraceBorders() {
-  document.querySelectorAll('.work-card, .mosaic-item, .back-link').forEach((el) => {
+  document.querySelectorAll('.work-card, .mosaic-item').forEach((el) => {
     const svg = el.querySelector('.trace-border');
     const path = svg?.querySelector('path');
     if (!svg || !path) return;

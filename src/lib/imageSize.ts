@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 
 export interface ImageDimensions {
   width: number;
@@ -152,11 +152,16 @@ export function getImageDimensions(publicUrlPath: string): ImageDimensions {
   if (cached) return cached;
 
   try {
-    const filePath = fileURLToPath(
-      new URL(`../../public${publicUrlPath}`, import.meta.url)
-    );
-    // JPEG SOF markers can sit past any EXIF/ICC payload; read a generous
-    // prefix first and fall back to the whole file for outliers.
+    // process.cwd() (not import.meta.url-relative traversal) — Astro's
+    // build bundles this module's *compiled* location somewhere under
+    // dist/, which doesn't preserve the src/lib/ path depth back to
+    // public/, so the old `../../public` relative resolution silently
+    // failed on every call in production (it only ever worked under
+    // `astro dev`, which serves this file from its real source location).
+    // The working directory is always the project root for both `astro
+    // dev` and `astro build`, on Netlify or anywhere else, so it's a
+    // stable anchor regardless of how the module itself gets relocated.
+    const filePath = join(process.cwd(), "public", publicUrlPath);
     const buf = readFileSync(filePath);
     const isVideo = /\.(mp4|mov|m4v)$/i.test(publicUrlPath);
     const dims = isVideo
