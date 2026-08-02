@@ -4,6 +4,7 @@ role: "Social Media Marketing"
 year: "2018 — Present"
 summary: "Ongoing season content and campaign graphics for the Colorado Mammoth."
 cover: "/images/work/colorado-mammoth/mammoth-lockscreen-coates.jpg"
+cursorLogo: "/images/mammoth.png"
 coverPosition: "center 35%"
 gallery:
   - "/images/work/colorado-mammoth/mammoth-cover.jpg"

@@ -4,6 +4,7 @@ role: "Branding & Social Media Marketing"
 year: "2024 — 2026"
 summary: "Poster design and campaign content for the Denver Greek Festival, through its 60th anniversary."
 cover: "/images/work/greek-festival-2026/greekfest-cover.jpg"
+cursorLogo: "/images/greek.png"
 gallery: []
 sections:
   - heading: "2026 · 60th Annual"

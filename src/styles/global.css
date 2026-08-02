@@ -372,6 +372,10 @@ html.transition-simple::view-transition-new(root) {
   background: var(--ink-2);
 }
 
+.work-card .thumb[data-cursor-logo] {
+  cursor: none;
+}
+
 .work-card .thumb::before,
 .mosaic-item::before {
   content: "";
@@ -1021,4 +1025,43 @@ html.transition-simple::view-transition-new(root) {
 .toast.is-visible {
   opacity: 1;
   transform: translate(-50%, 0);
+}
+
+/* ---------------------------------------------------------------
+   Hero cursor — a real DOM element that follows the pointer while
+   hovering a homepage card's thumbnail, replacing the native cursor
+   there (see cursor:none above). Driven by hero-cursor.js. A hard-edge
+   circle (no blur on the circle's own boundary) with a semi-transparent
+   fill *and* backdrop-filter — the fill alone can't blur the image
+   underneath, only backdrop-filter can, and that's the whole point here.
+------------------------------------------------------------------ */
+.hero-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 200;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  will-change: transform;
+}
+
+.hero-cursor.is-visible {
+  opacity: 1;
+}
+
+.hero-cursor-logo {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4));
 }

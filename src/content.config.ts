@@ -33,6 +33,12 @@ const work = defineCollection({
     // for source images whose subject isn't centered, most often a portrait
     // image being cropped into the wide hero banner.
     coverPosition: z.string().optional(),
+    // Optional custom cursor shown while hovering the homepage card's
+    // thumbnail image (not the card text below it) — a small team/project
+    // logo, e.g. "/images/avs.png". Rendered inside a live backdrop-blur
+    // circle (see .hero-cursor in global.css / hero-cursor.js) that
+    // follows the pointer, not baked into the image itself.
+    cursorLogo: z.string().optional(),
     // Optional additional images shown in a gallery on the project page
     gallery: z.array(mediaItem).default([]),
     // Optional dedicated sub-sections rendered below the main gallery, each

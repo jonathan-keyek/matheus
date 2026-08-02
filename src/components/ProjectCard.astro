@@ -7,13 +7,14 @@ interface Props {
   summary: string;
   cover: string;
   coverPosition?: string;
+  cursorLogo?: string;
 }
 
-const { slug, title, role, year, summary, cover, coverPosition } = Astro.props;
+const { slug, title, role, year, summary, cover, coverPosition, cursorLogo } = Astro.props;
 ---
 
 <a class="work-card" href={`/work/${slug}/`} data-reveal>
-  <div class="thumb">
+  <div class="thumb" data-cursor-logo={cursorLogo || undefined}>
     <img
       src={cover}
       alt={`${title} — cover image`}

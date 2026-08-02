@@ -4,6 +4,7 @@ role: "Social Media Marketing"
 year: "2018 — Present"
 summary: "Ongoing season content and campaign graphics for the Denver Nuggets."
 cover: "/images/work/denver-nuggets/nuggets-cover.jpg"
+cursorLogo: "/images/nuggets.png"
 gallery:
   - "/images/work/denver-nuggets/nuggets-jokic-triple-double.jpg"
   - "/images/work/denver-nuggets/nuggets-jokic-triple.jpg"

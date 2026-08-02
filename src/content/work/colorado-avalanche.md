@@ -4,6 +4,7 @@ role: "Social Media Marketing"
 year: "2018 — Present"
 summary: "Ongoing season content and campaign graphics for the Colorado Avalanche."
 cover: "/images/work/colorado-avalanche/avalanche-cover.jpg"
+cursorLogo: "/images/avs.png"
 gallery:
   - "/images/work/colorado-avalanche/avalanche-cale-norris-winner.jpg"
   - "/images/work/colorado-avalanche/avalanche-franchise-mack.jpg"

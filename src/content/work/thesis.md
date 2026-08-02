@@ -4,6 +4,7 @@ role: "Brand Identity, Jersey & Motion Design — Senior Thesis"
 year: "2019"
 summary: "A senior thesis proposing a full identity system for a returning Seattle SuperSonics franchise — logo, color and type, jersey system, and a launch motion campaign."
 cover: "/images/work/thesis/thesis-cover.jpg"
+cursorLogo: "/images/thesis.png"
 gallery:
   - "/images/work/thesis/thesis-primary-logo.jpg"
 sections:
