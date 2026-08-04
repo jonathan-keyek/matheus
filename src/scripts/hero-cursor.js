@@ -3,6 +3,13 @@ function initHeroCursor() {
   const logoImg = cursorEl?.querySelector('.hero-cursor-logo');
   if (!cursorEl || !logoImg) return;
 
+  // pointerenter/pointerleave fire for touch too, unlike mouseenter. A tap
+  // has no real "cursor position" to float a logo at, and — since a tap
+  // usually fires pointerdown/navigate before a matching pointerleave —
+  // the logo can get stranded visible. This is a stand-in for a mouse
+  // cursor, so it should only ever exist where a mouse actually does.
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+
   function moveTo(x, y) {
     cursorEl.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
   }

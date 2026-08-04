@@ -48,19 +48,17 @@ const { title, role, year, summary, cover, coverPosition, gallery, sections } = 
         transition:name={`project-hero-${entry.id}`}
       />
     </div>
-    <div class="project-hero-overlay"></div>
-    <div class="wrap project-hero-content">
-      <h1 class="display-block" data-reveal="slow" style="transition-delay: 0.3s">{title}</h1>
-    </div>
+    <div class="project-hero-overlay" transition:name="hero-overlay"></div>
   </section>
 
-  <div class="wrap">
-    <div class="project-meta" data-reveal="slow" style="transition-delay: 0.5s">
+  <div class="wrap project-intro">
+    <h1 class="display-block" data-reveal="slow" style="transition-delay: 0.3s">{title}</h1>
+    <div class="project-meta" data-reveal="slow" style="transition-delay: 0.45s">
       <span>{role}</span>
       <span class="divider-dot"></span>
       <span>{year}</span>
     </div>
-    <div class="project-body" data-reveal="slow" style="transition-delay: 0.7s">
+    <div class="project-body" data-reveal="slow" style="transition-delay: 0.6s">
       <Content />
     </div>
   </div>

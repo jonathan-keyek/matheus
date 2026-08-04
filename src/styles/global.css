@@ -180,11 +180,11 @@ button:focus-visible {
   .blob {
     animation: none !important;
   }
-  .blob-1 { transform: translate(10px, 20px) scale(1.04); }
-  .blob-2 { transform: translate(-20px, 40px) scale(0.97); }
-  .blob-3 { transform: translate(15px, 60px) scale(1.02); }
-  .blob-4 { transform: translate(-10px, 15px) scale(1); }
-  .blob-5 { transform: translate(20px, -10px) scale(0.98); }
+  .blob-1 { transform: translate(60px, 40px) rotate(8deg) scale(1.12, 0.9); }
+  .blob-2 { transform: translate(-70px, 50px) rotate(-9deg) scale(0.92, 1.14); }
+  .blob-3 { transform: translate(20px, -60px) rotate(6deg) scale(1.08, 0.93); }
+  .blob-4 { transform: translate(-80px, -35px) rotate(-7deg) scale(0.95, 1.1); }
+  .blob-5 { transform: translate(70px, -30px) rotate(9deg) scale(1.1, 0.92); }
 }
 
 /* Arrow icons (public/images/left-arrow.svg, right-arrow.svg) — plain
@@ -237,9 +237,22 @@ button:focus-visible {
   transition: transform 0.3s ease;
 }
 
-.underline-hover:hover::after,
 .underline-hover:focus-visible::after {
   transform: scaleX(1);
+}
+
+/* Every hover-only effect on the site (this one included) is scoped to
+   devices that actually have a hover-capable pointer. Touch reports
+   hover:none, so none of this ever reaches mobile — no sticky "stuck"
+   hover state left behind after a tap (a real bug on touch: there's no
+   mouseleave to clear it), no wasted first-tap that just previews an
+   effect instead of acting immediately. :focus-visible rules stay
+   unscoped everywhere, since keyboard navigation needs that feedback
+   regardless of pointer type. */
+@media (hover: hover) and (pointer: fine) {
+  .underline-hover:hover::after {
+    transform: scaleX(1);
+  }
 }
 
 /* ---------------------------------------------------------------
@@ -250,18 +263,79 @@ button:focus-visible {
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Named groups (the hero image) are appended to the view-transition tree
-   after root, so by default they PAINT ABOVE it — meaning "root" content
-   (the gradient, the text, since neither carries a transition:name) would
-   render underneath the flying/growing image throughout the whole
-   transition, not just at rest. That's the actual root cause of the image
-   showing an unmasked edge mid-transition regardless of how the gradient
-   itself was timed or positioned: it was never a timing problem, root was
-   simply stacked in the wrong layer. Forcing root above fixes it for any
-   named group, unconditionally, independent of scroll position or morph
-   duration. */
-::view-transition-group(root) {
+/* The card → hero transition is built as three explicitly ordered layers:
+   image on the bottom, the black fade over it, the title on top. Root
+   deliberately keeps its default position at the BOTTOM of the stack —
+   it must not be raised above the named groups. The root snapshot isn't
+   transparent where the named image sits (.project-hero-media is directly
+   behind it with an opaque background and inset:0), so lifting root above
+   would paint a solid block over the whole hero for the entire transition
+   and hide the expanding image completely.
+
+   The image's name is per-slug, so it's ordered by class rather than by
+   name (see .project-hero-media img). The gradient sits above it, which
+   is the whole reason it has to be a named group at all: as plain root
+   content it would fall below the image and let its hard edges show
+   through mid-expansion. */
+::view-transition-group(.hero-img) {
   z-index: 1;
+}
+
+::view-transition-group(hero-overlay) {
+  z-index: 2;
+}
+
+/* Make the expansion read as ONE object rather than a cross-fade between
+   two.
+
+   Both snapshots are bitmaps with a crop already baked in — the card is
+   16:9 (effectively the whole photo) while the full-screen hero is ~1.42
+   and crops the sides. Blending those two framings is what produced the
+   visible doubling/ghosting, and no amount of object-fit on the pseudos
+   can undo a crop that is already in the pixels.
+
+   So: don't blend them while anything is moving. `cover` makes each
+   snapshot re-crop continuously as the group box morphs — which is
+   exactly how a real <img> behaves when it's resized — and the old
+   snapshot is held at full opacity for the entire journey, so what the
+   viewer follows is one object re-framing itself, not two images fading
+   through each other. The handoff to the (sharper, correctly-sized) new
+   snapshot is deferred to 55%, by which point the easing curve has the
+   box at ~97% of final size and the two crops are essentially identical,
+   so the swap is imperceptible. */
+::view-transition-old(.hero-img),
+::view-transition-new(.hero-img) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@keyframes hero-img-hold-out {
+  0%,
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes hero-img-hold-in {
+  0%,
+  55% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+::view-transition-old(.hero-img) {
+  animation: hero-img-hold-out 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+::view-transition-new(.hero-img) {
+  animation: hero-img-hold-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 ::view-transition-old(root),
@@ -280,6 +354,23 @@ button:focus-visible {
   from {
     opacity: 0;
   }
+}
+
+@keyframes overlay-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The gradient has no old-side counterpart on the homepage card, so its
+   group has no geometry to interpolate — it renders at its final position
+   from frame one and only needs opacity. Runs at half the 0.6s group
+   morph on the same easing curve; because that curve is shared and
+   monotonic, running it on a shorter clock guarantees the fade's opacity
+   leads the image's growth at every instant, so the image is never large
+   and unmasked at the same time. */
+::view-transition-new(hero-overlay) {
+  animation: overlay-fade-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 /* Simplified reverse transition (project → home): a plain sequential
@@ -323,9 +414,10 @@ html.transition-simple::view-transition-new(root) {
   transition: transform 0.2s ease;
 }
 
-.lettermark:hover .lettermark-mark,
-.lettermark:focus-visible .lettermark-mark {
-  transform: scale(1.06);
+@media (hover: hover) and (pointer: fine) {
+  .lettermark:hover .lettermark-mark {
+    transform: scale(1.06);
+  }
 }
 
 @media (max-width: 900px) {
@@ -378,44 +470,54 @@ html.transition-simple::view-transition-new(root) {
   mix-blend-mode: screen;
 }
 
+/* Each blob starts (and wraps back to) its own spread-out corner —
+   translate(0,0) at 0%/100% is that rest position, since the base
+   cx/cy in the markup already carry the spread. The middle keyframes
+   drift each blob part-way toward a shared central point (viewBox
+   ~800,450) so the composition visibly gathers together mid-cycle
+   before easing back apart at the wrap, and layer in non-uniform
+   scale + rotation so each blob squashes/stretches like a tumbling
+   ellipse instead of breathing as a flat circle. Where two blobs'
+   blurred edges overlap during the gather, they merge into
+   asymmetric composite shapes on their own — no extra shapes needed. */
 @keyframes hero-blob-drift-1 {
-  0%   { transform: translate(0, 0) scale(1); }
-  25%  { transform: translate(-90px, -170px) scale(1.15); }
-  50%  { transform: translate(50px, 200px) scale(0.88); }
-  75%  { transform: translate(110px, -60px) scale(1.1); }
-  100% { transform: translate(0, 0) scale(1); }
+  0%   { transform: translate(0, 0) rotate(0deg) scale(1, 1); }
+  25%  { transform: translate(150px, 90px) rotate(15deg) scale(1.2, 0.8); }
+  50%  { transform: translate(420px, 230px) rotate(-10deg) scale(0.85, 1.28); }
+  75%  { transform: translate(180px, 110px) rotate(10deg) scale(1.12, 0.92); }
+  100% { transform: translate(0, 0) rotate(0deg) scale(1, 1); }
 }
 
 @keyframes hero-blob-drift-2 {
-  0%   { transform: translate(0, 0) scale(1); }
-  30%  { transform: translate(100px, -60px) scale(0.86); }
-  55%  { transform: translate(-40px, 80px) scale(1.14); }
-  80%  { transform: translate(-100px, -50px) scale(0.96); }
-  100% { transform: translate(0, 0) scale(1); }
+  0%   { transform: translate(0, 0) rotate(0deg) scale(1, 1); }
+  30%  { transform: translate(-160px, 110px) rotate(-12deg) scale(0.85, 1.22); }
+  55%  { transform: translate(-430px, 240px) rotate(14deg) scale(1.22, 0.83); }
+  80%  { transform: translate(-190px, 130px) rotate(-8deg) scale(0.92, 1.1); }
+  100% { transform: translate(0, 0) rotate(0deg) scale(1, 1); }
 }
 
 @keyframes hero-blob-drift-3 {
-  0%   { transform: translate(0, 0) scale(1); }
-  20%  { transform: translate(-70px, -220px) scale(1.1); }
-  48%  { transform: translate(80px, 40px) scale(0.9); }
-  74%  { transform: translate(20px, 210px) scale(1.08); }
-  100% { transform: translate(0, 0) scale(1); }
+  0%   { transform: translate(0, 0) rotate(0deg) scale(1, 1); }
+  20%  { transform: translate(-60px, -80px) rotate(10deg) scale(1.15, 0.87); }
+  48%  { transform: translate(70px, -170px) rotate(-14deg) scale(0.85, 1.25); }
+  74%  { transform: translate(-30px, -90px) rotate(8deg) scale(1.1, 0.9); }
+  100% { transform: translate(0, 0) rotate(0deg) scale(1, 1); }
 }
 
 @keyframes hero-blob-drift-4 {
-  0%   { transform: translate(0, 0) scale(1); }
-  35%  { transform: translate(-110px, 60px) scale(0.92); }
-  60%  { transform: translate(45px, -70px) scale(1.16); }
-  85%  { transform: translate(90px, 45px) scale(0.94); }
-  100% { transform: translate(0, 0) scale(1); }
+  0%   { transform: translate(0, 0) rotate(0deg) scale(1, 1); }
+  35%  { transform: translate(-180px, -70px) rotate(-16deg) scale(0.88, 1.2); }
+  60%  { transform: translate(-460px, -160px) rotate(12deg) scale(1.24, 0.82); }
+  85%  { transform: translate(-220px, -90px) rotate(-10deg) scale(0.95, 1.08); }
+  100% { transform: translate(0, 0) rotate(0deg) scale(1, 1); }
 }
 
 @keyframes hero-blob-drift-5 {
-  0%   { transform: translate(0, 0) scale(1); }
-  22%  { transform: translate(70px, 180px) scale(1.13); }
-  50%  { transform: translate(-80px, -190px) scale(0.88); }
-  78%  { transform: translate(-35px, 130px) scale(1.06); }
-  100% { transform: translate(0, 0) scale(1); }
+  0%   { transform: translate(0, 0) rotate(0deg) scale(1, 1); }
+  22%  { transform: translate(170px, -70px) rotate(13deg) scale(1.18, 0.85); }
+  50%  { transform: translate(440px, -160px) rotate(-15deg) scale(0.83, 1.27); }
+  78%  { transform: translate(200px, -90px) rotate(9deg) scale(1.08, 0.94); }
+  100% { transform: translate(0, 0) rotate(0deg) scale(1, 1); }
 }
 
 .blob-1 { animation: hero-blob-drift-1 var(--hero-blob-dur) ease-in-out infinite; }
@@ -474,8 +576,13 @@ html.transition-simple::view-transition-new(root) {
 .hero .lede {
   width: 50%;
   font-size: clamp(17px, 1.6vw, 20px);
-  color: var(--paper);
-  opacity: 0.86;
+  /* Baked-in muted white (--paper at ~86%) rather than the `opacity`
+     property: opacity lets whatever's behind the element — now the
+     animated blob layer — show through and tint it. A solid color
+     keeps this text (and the email link it wraps, which inherited
+     that translucency) fully immune to the background, so only the
+     hero-title headline picks up any blob color. */
+  color: #d9d9d7;
   margin: 0 0 28px;
 }
 
@@ -518,6 +625,22 @@ html.transition-simple::view-transition-new(root) {
 .hero .portrait-caption .coords {
   display: inline-block;
   margin-left: 11px;
+}
+
+@media (max-width: 900px) {
+  /* On mobile the caption wraps, and the fixed margin-left on .coords
+     rides along onto the wrapped line as an indent no longer justified
+     by anything — it reads as a stray gap before the numbers. Drop the
+     trailing "//" (it would otherwise dangle at the end of the first
+     line) and let the coordinates start flush on their own line. */
+  .hero .portrait-caption .caption-sep {
+    display: none;
+  }
+
+  .hero .portrait-caption .coords {
+    display: block;
+    margin-left: 0;
+  }
 }
 
 /* ---------------------------------------------------------------
@@ -569,23 +692,44 @@ html.transition-simple::view-transition-new(root) {
   transition: opacity 0.25s ease;
 }
 
-.work-card:hover .thumb::before,
 .work-card:focus-visible .thumb::before,
-.mosaic-item:hover::before,
 .mosaic-item:focus-visible::before {
   opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .work-card:hover .thumb::before,
+  .mosaic-item:hover::before {
+    opacity: 1;
+  }
 }
 
 .work-card .thumb img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.5s ease;
+  /* No border-radius here on purpose. View-transition snapshots capture
+     an element in isolation and ignore ancestor clipping (.thumb's
+     overflow:hidden), so whatever radius is on the img itself gets baked
+     as permanently-transparent pixels into the captured bitmap. As that
+     bitmap is stretched non-uniformly to fill a full-screen box — most
+     drastically on mobile, where a 16:9 thumb expands into a much
+     taller/narrower viewport — the baked corner cut stretches into a
+     warped, diagonal-looking artifact for the whole animation. Leaving
+     radius off the img means the capture is square from frame one: an
+     instant unround instead of a warped one. Rendered (non-transitioning)
+     result on the page is unaffected, since .thumb's own radius still
+     clips it at rest. */
 }
 
-.work-card:hover .thumb img {
-  transform: scale(1.03);
-}
+/* NOTE: there is deliberately no hover scale on the card image.
+   A real click always happens while hovered, so any transform here is
+   baked into the captured "old" snapshot — and because snapshots ignore
+   .thumb's overflow:hidden, a scale(1.03) meant it captured at 870px
+   instead of the 845px actually on screen, revealing ~13px of previously
+   clipped image. That is a 3% size pop plus new content appearing on
+   frame one: the "jump" that made the expansion read as two separate
+   objects being swapped rather than one object moving. */
 
 /* Trace-border hover — an SVG perimeter trace instead of a plain inset
    box-shadow. Driven entirely by trace-border.js (Web Animations API):
@@ -748,7 +892,12 @@ html.transition-simple::view-transition-new(root) {
 ------------------------------------------------------------------ */
 .project-hero {
   position: relative;
-  min-height: 80vh;
+  /* Full screen — the card expands to fill the whole viewport. The svh
+     line is a progressive override: on mobile it sizes to the *smallest*
+     viewport (browser toolbars shown), so the title can never end up
+     hidden under browser chrome. Engines without svh keep the 100vh. */
+  min-height: 100vh;
+  min-height: 100svh;
   display: flex;
   align-items: flex-end;
   overflow: hidden;
@@ -767,51 +916,71 @@ html.transition-simple::view-transition-new(root) {
   height: 100%;
   object-fit: cover;
   will-change: transform;
+  /* Its transition:name is per-slug, so the shared layer-ordering rule
+     above targets this class instead of enumerating every name. */
+  view-transition-class: hero-img;
 }
 
-/* Bottom-anchored to the hero, NOT top-anchored to it. This matters:
-   .project-hero is 80vh, not 100vh. A 100vh gradient box top-anchored to
-   the hero's top only shows its first 80% (0–80% of the box) before
-   overflow:hidden clips the rest — meaning the box's 90%/100% stops (the
-   actually-opaque part) fall entirely *below* the visible hero and never
-   render at all. The visible slice tops out at just 58% opacity (interp-
-   olated between the 66%/90% stops at the 80% mark), which reads as
-   "basically no fade." Bottom-anchoring guarantees the reverse: the box's
-   already-fully-opaque tail (90–100%) is what's showing right at the
-   hero's own bottom edge, so the crop line is always fully covered
-   regardless of the hero's actual height. It still scrolls away normally
-   afterward since it's `absolute` inside a normal-flow ancestor, not
-   `fixed` to the viewport.
+/* The black fade — bottom-anchored band covering the lower 40% of the
+   screen, fully transparent at its top edge, solid black at the bottom.
 
-   No `transition:name` here: it's plain, un-transitioned "root" content,
-   not a shared-element group. It appears immediately at its correct final
-   position the instant the DOM swaps, rather than needing to be
-   choreographed against the hero image's own morph — with `root` now
-   forced above every named group (see ::view-transition-group(root)
-   above), it no longer needs to track the image's position/timing at all
-   to stay visually on top of it throughout the transition. */
+   The stops trace a smoothstep curve rather than a straight line. A
+   linear alpha ramp has a constant derivative from zero, which makes the
+   band's top edge read as a faint but visible seam across the image;
+   starting the ramp with near-zero slope hides where it begins.
+
+   Carries transition:name="hero-overlay" so it's a named group that can
+   be ordered ABOVE the expanding image (see the z-index rules in the page
+   transitions section) — as plain root content it would fall underneath
+   the image and let its hard edges show through mid-expansion. */
 .project-hero-overlay {
   position: absolute;
   bottom: 0;
   left: 0;
   width: 100%;
-  height: 100vh;
+  height: 60vh;
+  height: 60svh;
   z-index: 1;
   pointer-events: none;
+  /* Each stop is set by what actually sits on top of it, not by eye. The
+     title is large text (needs 3:1 AA / 4.5:1 AAA → ~0.55 alpha over a
+     white image); the role/year line is 12px in --muted-on-ink, which is
+     dim enough to need ~0.79 alpha for 4.5:1; body copy is normal-size
+     --paper needing ~0.55. The ramp is shaped so each lands comfortably
+     above its own bar, while still starting with a near-zero slope so the
+     top edge of the band stays invisible. */
   background: linear-gradient(
     to bottom,
     rgba(0, 0, 0, 0) 0%,
-    rgba(0, 0, 0, 0) 66%,
-    rgba(0, 0, 0, 1) 90%,
+    rgba(0, 0, 0, 0.06) 15%,
+    rgba(0, 0, 0, 0.2) 30%,
+    rgba(0, 0, 0, 0.38) 42%,
+    rgba(0, 0, 0, 0.58) 51%,
+    rgba(0, 0, 0, 0.74) 62%,
+    rgba(0, 0, 0, 0.87) 74%,
+    rgba(0, 0, 0, 0.95) 85%,
     rgba(0, 0, 0, 1) 100%
   );
 }
 
-.project-hero-content {
+/* Title + meta + body as one block, in its own container rather than
+   inside the hero, pulled back up over the image's faded bottom so the
+   metadata and the opening lines of the copy are visible without
+   scrolling. The negative margin is what overlaps it onto the hero; the
+   gradient above is sized so this whole block lands in its dark end. */
+.project-intro {
   position: relative;
   z-index: 2;
-  padding-block: 0 64px;
-  width: 100%;
+  margin-top: -29vh;
+  margin-top: -29svh;
+}
+
+.project-intro .project-meta {
+  margin-top: 40px;
+}
+
+.project-intro .project-body {
+  padding-block: 34px 72px;
 }
 
 .project-meta {
@@ -840,8 +1009,13 @@ html.transition-simple::view-transition-new(root) {
   background: var(--orange);
 }
 
-.project-hero h1 {
+.project-intro h1 {
   margin: 0;
+  /* The gradient alone carries the title's contrast where it sits on a
+     single line. This halo covers the case it can't: a title that wraps
+     to two lines pushes its top line up into the near-transparent part of
+     the band, where a bright cover image would otherwise win. */
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.75), 0 1px 4px rgba(0, 0, 0, 0.6);
 }
 
 .back-nav {
@@ -915,15 +1089,19 @@ html.transition-simple::view-transition-new(root) {
   border-color: transparent;
 }
 
-/* Matches the lightbox prev/next/close buttons' hover treatment
-   (border-color + color to orange, background untouched) rather than
-   a solid fill-flip, for a consistent icon-button language sitewide.
-   Higher specificity than .back-nav.scrolled .back-link above, so
-   hover always wins regardless of scroll state. */
-.back-nav.scrolled .back-link:hover,
-.back-link:hover {
-  border-color: var(--orange);
-  color: var(--orange);
+/* Higher specificity than .back-nav.scrolled .back-link above, so hover
+   always wins regardless of scroll state — including once the nav has
+   scrolled and cleared the button's resting background. Touch never sees
+   this at all (see the hover-capable media query below); it isn't a tap
+   state, it's what a mouse rollover looks like. */
+@media (hover: hover) and (pointer: fine) {
+  .back-nav.scrolled .back-link:hover,
+  .back-link:hover {
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(4px);
+    border-color: var(--orange);
+    color: var(--orange);
+  }
 }
 
 .back-nav-title {
@@ -1039,9 +1217,11 @@ html.transition-simple::view-transition-new(root) {
   transition: transform 0.5s ease;
 }
 
-.mosaic-item:hover img,
-.mosaic-item:hover video {
-  transform: scale(1.03);
+@media (hover: hover) and (pointer: fine) {
+  .mosaic-item:hover img,
+  .mosaic-item:hover video {
+    transform: scale(1.03);
+  }
 }
 
 /* Small play glyph in the corner of autoplaying video tiles — signals
@@ -1162,11 +1342,13 @@ html.transition-simple::view-transition-new(root) {
   transition: border-color 0.15s ease, color 0.15s ease;
 }
 
-.lightbox-close:hover,
-.lightbox-prev:hover,
-.lightbox-next:hover {
-  border-color: var(--orange);
-  color: var(--orange);
+@media (hover: hover) and (pointer: fine) {
+  .lightbox-close:hover,
+  .lightbox-prev:hover,
+  .lightbox-next:hover {
+    border-color: var(--orange);
+    color: var(--orange);
+  }
 }
 
 .lightbox-close {
@@ -1221,8 +1403,10 @@ html.transition-simple::view-transition-new(root) {
   color: var(--muted-on-ink);
 }
 
-.project-nav a:hover {
-  color: var(--paper);
+@media (hover: hover) and (pointer: fine) {
+  .project-nav a:hover {
+    color: var(--paper);
+  }
 }
 
 /* ---------------------------------------------------------------

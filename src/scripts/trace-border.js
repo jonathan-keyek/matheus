@@ -140,6 +140,12 @@ function sizeTraceBorder(el, svg, path) {
   path.setAttribute('d', roundedRectPath(width, height, radiusFor(el)));
 }
 
+// pointerenter/pointerleave fire for touch too, so without this a tap
+// would kick off the full 1s draw-in animation for no reason — right as
+// the page is already navigating away in the card's case. It's a hover
+// affordance; it should only run where hovering is actually a thing.
+const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
 function initTraceBorders() {
   document.querySelectorAll('.work-card, .mosaic-item').forEach((el) => {
     const svg = el.querySelector('.trace-border');
@@ -160,8 +166,10 @@ function initTraceBorders() {
       window.addEventListener('resize', resize, { passive: true });
     }
 
-    el.addEventListener('pointerenter', () => trace(path, 0));
-    el.addEventListener('pointerleave', () => trace(path, -100));
+    if (canHover) {
+      el.addEventListener('pointerenter', () => trace(path, 0));
+      el.addEventListener('pointerleave', () => trace(path, -100));
+    }
     el.addEventListener('focus', () => trace(path, 0));
     el.addEventListener('blur', () => trace(path, -100));
   });
