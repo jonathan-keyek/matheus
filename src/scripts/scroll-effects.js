@@ -115,60 +115,6 @@ function initParallax() {
   );
 }
 
-// Home hero only: on scroll, the image scales up and shifts upward
-// faster than the page scrolls (an extra transform stacked on top of
-// the section's own normal-flow scroll), so it visibly outpaces the
-// title/copy scrolling at the regular 1x rate. The overlay gradient
-// gets the identical transform so the fade travels with the image
-// instead of staying pinned to the box — and the shift is derived
-// from the scale (capped at what the enlarged image can safely cover)
-// so the image never runs out of coverage and exposes a hard edge.
-let heroZoomImg = null;
-let heroZoomOverlay = null;
-let heroZoomListenerAttached = false;
-
-function updateHeroZoom() {
-  if (!heroZoomImg) return;
-  const heroEl = heroZoomImg.closest('.hero');
-  const heroHeight = heroEl ? heroEl.offsetHeight : window.innerHeight;
-  const progress = Math.min(Math.max(window.scrollY / heroHeight, 0), 1);
-  const scale = 1 + progress * 0.4;
-  const maxShift = (heroHeight * (scale - 1)) / 2;
-  const shift = maxShift * 0.92;
-  // translateY listed before scale so the shift is applied in real
-  // pixels — CSS composes right-to-left, so the reverse order would
-  // scale the translation too and silently over-shift the image.
-  const transform = `translateY(${-shift}px) scale(${scale})`;
-  heroZoomImg.style.transform = transform;
-  if (heroZoomOverlay) heroZoomOverlay.style.transform = transform;
-}
-
-function initHeroZoom() {
-  heroZoomImg = document.querySelector('[data-hero-zoom]');
-  heroZoomOverlay = heroZoomImg ? heroZoomImg.closest('.hero')?.querySelector('.hero-overlay') : null;
-  if (reducedMotion.matches || !heroZoomImg) return;
-
-  updateHeroZoom();
-
-  if (heroZoomListenerAttached) return;
-  heroZoomListenerAttached = true;
-
-  let ticking = false;
-  window.addEventListener(
-    'scroll',
-    () => {
-      if (!ticking) {
-        requestAnimationFrame(() => {
-          updateHeroZoom();
-          ticking = false;
-        });
-        ticking = true;
-      }
-    },
-    { passive: true }
-  );
-}
-
 // astro:page-load fires after the initial load AND after every
 // ClientRouter transition, so this keeps reveals/parallax/back-nav
 // working across the shared-element navigations between pages.
@@ -178,6 +124,5 @@ document.addEventListener('astro:page-load', () => {
   initBackNav();
   initBackLinkTransition();
   initParallax();
-  initHeroZoom();
   initReducedMotionVideos();
 });

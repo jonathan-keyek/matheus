@@ -12,6 +12,19 @@
   --orange: #ff6a00; /* ~7.1:1 on --ink (AAA) */
   --orange-dark: #d95a00; /* --orange at 85% brightness (15% darker) */
   --red: #e8432f;
+
+  /* Hero blob glow */
+  --blob-1: #ff8a3d;
+  --blob-2: var(--orange);
+  --blob-3: var(--orange-dark);
+  --blob-4: #b34400;
+  --hero-blob-dur: 20s;
+
+  /* Timing for [data-reveal="slow"]. Lives here rather than inline in that
+     rule because any element whose own `transition` shorthand would
+     otherwise drop the reveal (see .back-link) has to restate it. */
+  --reveal-slow-dur: 0.85s;
+  --reveal-slow-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --muted-on-ink: #9a9a9a; /* ~7.5:1 on --ink (AAA) */
   --line-on-ink: rgba(245, 245, 243, 0.16);
 
@@ -117,6 +130,19 @@ a {
     transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Slower, shorter-travelled reveal — used for the project page intro,
+   which plays out immediately after the card → hero morph. The morph is
+   already supplying the big movement, so this copy should glide in
+   underneath it rather than race it: nearly double the duration, and
+   roughly half the travel so the extra time reads as grace rather than
+   drift. Specificity stays at 0,1,0, so .is-visible below still wins the
+   transform. */
+[data-reveal="slow"] {
+  transform: translateY(14px);
+  transition-duration: var(--reveal-slow-dur);
+  transition-timing-function: var(--reveal-slow-ease);
+}
+
 [data-reveal].is-visible {
   opacity: 1;
   transform: translateY(0);
@@ -146,6 +172,49 @@ button:focus-visible {
   ::view-transition-new(*) {
     animation-duration: 0.001ms !important;
   }
+
+  /* The blanket rule above collapses each blob's 20s drift to its
+     first computed frame, which — given the negative animation-delay
+     stagger used to keep them out of phase — isn't guaranteed to land
+     on a pleasing arrangement. Freeze them into one instead. */
+  .blob {
+    animation: none !important;
+  }
+  .blob-1 { transform: translate(10px, 20px) scale(1.04); }
+  .blob-2 { transform: translate(-20px, 40px) scale(0.97); }
+  .blob-3 { transform: translate(15px, 60px) scale(1.02); }
+  .blob-4 { transform: translate(-10px, 15px) scale(1); }
+  .blob-5 { transform: translate(20px, -10px) scale(0.98); }
+}
+
+/* Arrow icons (public/images/left-arrow.svg, right-arrow.svg) — plain
+   single-path glyphs with a transparent ground, so unlike the logo mark
+   they're safe to render via CSS mask: background-color: currentColor
+   fills the shape, which means they automatically follow whatever
+   color/hover transition the parent link already declares, no separate
+   animation needed. */
+.icon-arrow {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  background-color: currentColor;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  flex-shrink: 0;
+}
+
+.icon-arrow-left {
+  -webkit-mask-image: url(/images/left-arrow.svg);
+  mask-image: url(/images/left-arrow.svg);
+}
+
+.icon-arrow-right {
+  -webkit-mask-image: url(/images/right-arrow.svg);
+  mask-image: url(/images/right-arrow.svg);
 }
 
 /* Animated underline: an orange bar that sweeps in left-to-right on
@@ -177,13 +246,27 @@ button:focus-visible {
    Page transitions (Astro ClientRouter / View Transitions API)
 ------------------------------------------------------------------ */
 ::view-transition-group(*) {
-  animation-duration: 0.5s;
+  animation-duration: 0.6s;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Named groups (the hero image) are appended to the view-transition tree
+   after root, so by default they PAINT ABOVE it — meaning "root" content
+   (the gradient, the text, since neither carries a transition:name) would
+   render underneath the flying/growing image throughout the whole
+   transition, not just at rest. That's the actual root cause of the image
+   showing an unmasked edge mid-transition regardless of how the gradient
+   itself was timed or positioned: it was never a timing problem, root was
+   simply stacked in the wrong layer. Forcing root above fixes it for any
+   named group, unconditionally, independent of scroll position or morph
+   duration. */
+::view-transition-group(root) {
+  z-index: 1;
 }
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 0.4s;
+  animation-duration: 0.3s;
   animation-timing-function: ease;
 }
 
@@ -197,22 +280,6 @@ button:focus-visible {
   from {
     opacity: 0;
   }
-}
-
-@keyframes overlay-fade-in {
-  from {
-    opacity: 0;
-  }
-}
-
-/* Project hero's dark gradient is its own named transition group. It's
-   deliberately shorter than the image's own size morph (0.5s above) and
-   front-loaded with ease-out, so the fade is essentially fully built in
-   *before* the shared-element resize settles — the viewer should never
-   catch the image at full/near-full size with its hard bottom edge not
-   yet faded to black. */
-::view-transition-new(hero-overlay) {
-  animation: overlay-fade-in 0.32s ease-out backwards;
 }
 
 /* Simplified reverse transition (project → home): a plain sequential
@@ -239,25 +306,32 @@ html.transition-simple::view-transition-new(root) {
 
 .lettermark {
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 8px 12px;
-  border: 1px solid rgba(245, 245, 243, 0.35);
-  border-radius: 2px;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 20px;
-  line-height: 1;
-  letter-spacing: -0.01em;
-  color: var(--paper);
   text-decoration: none;
-  backdrop-filter: blur(2px);
-  transition: color 0.2s ease, border-color 0.2s ease;
 }
 
-.lettermark:hover {
-  color: var(--orange);
-  border-color: var(--orange);
+/* The logo (public/images/matt-logo.png) is a two-tone raster icon — an
+   opaque black shield with opaque white lettering/outline, transparent
+   only outside the shield's silhouette. That rules out CSS mask (which
+   keys off one channel, alpha or luminance, and would flatten the
+   black/white contrast into a single recolored blob) — it renders as a
+   plain image instead. Sized by height; width follows from the image's
+   own intrinsic aspect ratio. */
+.lettermark-mark {
+  display: block;
+  height: 80px;
+  width: auto;
+  transition: transform 0.2s ease;
+}
+
+.lettermark:hover .lettermark-mark,
+.lettermark:focus-visible .lettermark-mark {
+  transform: scale(1.06);
+}
+
+@media (max-width: 900px) {
+  .lettermark-mark {
+    height: 40px;
+  }
 }
 
 /* ---------------------------------------------------------------
@@ -270,21 +344,85 @@ html.transition-simple::view-transition-new(root) {
   align-items: flex-end;
   overflow: hidden;
   color: var(--paper);
+  background: var(--ink);
+  isolation: isolate;
 }
 
-.hero-media {
+/* Blob glow layer — soft blurred shapes standing in for the old
+   hero photo. A single shared feGaussianBlur on the wrapping <g>
+   (rather than a per-shape filter, or a gooey feColorMatrix chain)
+   keeps this to one blur pass; the "merging" quality of a lava lamp
+   comes for free from overlapping soft edges at these radii/opacities
+   without the extra filter-region/compositing cost or Safari's
+   trouble caching filter output under continuous transform. */
+.hero-blobs {
   position: absolute;
   inset: 0;
   z-index: 0;
+  overflow: hidden;
 }
 
-.hero-media img {
+.hero-blobs-svg {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  background: var(--ink-2);
-  will-change: transform;
+  display: block;
 }
+
+.blob {
+  /* Without fill-box, per-shape transforms use the SVG viewport as
+     their origin instead of each circle's own bounding box, which
+     breaks independent drift. */
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform;
+  mix-blend-mode: screen;
+}
+
+@keyframes hero-blob-drift-1 {
+  0%   { transform: translate(0, 0) scale(1); }
+  25%  { transform: translate(-90px, -170px) scale(1.15); }
+  50%  { transform: translate(50px, 200px) scale(0.88); }
+  75%  { transform: translate(110px, -60px) scale(1.1); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+@keyframes hero-blob-drift-2 {
+  0%   { transform: translate(0, 0) scale(1); }
+  30%  { transform: translate(100px, -60px) scale(0.86); }
+  55%  { transform: translate(-40px, 80px) scale(1.14); }
+  80%  { transform: translate(-100px, -50px) scale(0.96); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+@keyframes hero-blob-drift-3 {
+  0%   { transform: translate(0, 0) scale(1); }
+  20%  { transform: translate(-70px, -220px) scale(1.1); }
+  48%  { transform: translate(80px, 40px) scale(0.9); }
+  74%  { transform: translate(20px, 210px) scale(1.08); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+@keyframes hero-blob-drift-4 {
+  0%   { transform: translate(0, 0) scale(1); }
+  35%  { transform: translate(-110px, 60px) scale(0.92); }
+  60%  { transform: translate(45px, -70px) scale(1.16); }
+  85%  { transform: translate(90px, 45px) scale(0.94); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+@keyframes hero-blob-drift-5 {
+  0%   { transform: translate(0, 0) scale(1); }
+  22%  { transform: translate(70px, 180px) scale(1.13); }
+  50%  { transform: translate(-80px, -190px) scale(0.88); }
+  78%  { transform: translate(-35px, 130px) scale(1.06); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+.blob-1 { animation: hero-blob-drift-1 var(--hero-blob-dur) ease-in-out infinite; }
+.blob-2 { animation: hero-blob-drift-2 var(--hero-blob-dur) ease-in-out infinite; animation-delay: -3s; }
+.blob-3 { animation: hero-blob-drift-3 var(--hero-blob-dur) ease-in-out infinite; animation-delay: -9s; }
+.blob-4 { animation: hero-blob-drift-4 var(--hero-blob-dur) ease-in-out infinite; animation-delay: -13s; }
+.blob-5 { animation: hero-blob-drift-5 var(--hero-blob-dur) ease-in-out infinite; animation-delay: -6s; }
 
 .hero-overlay {
   position: absolute;
@@ -293,10 +431,10 @@ html.transition-simple::view-transition-new(root) {
   background: linear-gradient(
     to top,
     rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 0.86) 18%,
-    rgba(0, 0, 0, 0.55) 42%,
-    rgba(0, 0, 0, 0.2) 70%,
-    rgba(0, 0, 0, 0) 100%
+    rgba(0, 0, 0, 0.82) 10%,
+    rgba(0, 0, 0, 0.45) 28%,
+    rgba(0, 0, 0, 0.16) 52%,
+    rgba(0, 0, 0, 0) 78%
   );
 }
 
@@ -307,22 +445,59 @@ html.transition-simple::view-transition-new(root) {
   width: 100%;
 }
 
-.hero h1 {
+.hero-title {
+  position: relative;
   font-family: var(--font-display);
   font-weight: 800;
   text-transform: uppercase;
-  font-size: clamp(64px, 13vw, 200px);
-  line-height: 0.88;
+  font-size: clamp(88px, 17vw, 260px);
+  line-height: 0.86;
   letter-spacing: -0.02em;
   margin: 0 0 24px;
+  /* Slightly translucent rather than solid --paper so the blob glow
+     behind the letters genuinely shows through and warms them on a
+     per-pixel basis via plus-lighter (additive) blending. A fully
+     opaque backdrop here would defeat any blend mode stacked on top
+     of it — opaque white blended with anything is still just white —
+     so the translucency isn't cosmetic, it's what makes the blend
+     visible at all. plus-lighter never darkens, so legibility over
+     the plain dark background never suffers even where no blob is
+     behind the text. */
+  color: rgba(245, 245, 243, 0.9);
+  mix-blend-mode: plus-lighter;
+}
+
+.hero-title-line {
+  display: block;
 }
 
 .hero .lede {
-  max-width: 46ch;
+  width: 50%;
   font-size: clamp(17px, 1.6vw, 20px);
   color: var(--paper);
   opacity: 0.86;
   margin: 0 0 28px;
+}
+
+@media (max-width: 900px) {
+  .hero .lede {
+    width: 100%;
+  }
+
+  .hero-title {
+    font-size: clamp(72px, 20vw, 160px);
+  }
+
+  .blob-4,
+  .blob-5 {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .hero-title {
+    font-size: clamp(56px, 22vw, 110px);
+  }
 }
 
 .hero .lede a {
@@ -330,16 +505,19 @@ html.transition-simple::view-transition-new(root) {
 }
 
 .hero .portrait-caption {
+  /* Matches .eyebrow's type size exactly — the site's standard small
+     mono label (e.g. the homepage's "N Projects" tag) — rather than a
+     one-off size just for this caption. */
   font-family: var(--font-mono);
-  font-size: clamp(8px, 2.4vw, 11px);
-  letter-spacing: 0.08em;
+  font-size: 12px;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted-on-ink);
-  white-space: nowrap;
 }
 
 .hero .portrait-caption .coords {
-  margin-left: clamp(8px, 3vw, 16px);
+  display: inline-block;
+  margin-left: 11px;
 }
 
 /* ---------------------------------------------------------------
@@ -570,7 +748,7 @@ html.transition-simple::view-transition-new(root) {
 ------------------------------------------------------------------ */
 .project-hero {
   position: relative;
-  min-height: 78vh;
+  min-height: 80vh;
   display: flex;
   align-items: flex-end;
   overflow: hidden;
@@ -591,17 +769,41 @@ html.transition-simple::view-transition-new(root) {
   will-change: transform;
 }
 
+/* Bottom-anchored to the hero, NOT top-anchored to it. This matters:
+   .project-hero is 80vh, not 100vh. A 100vh gradient box top-anchored to
+   the hero's top only shows its first 80% (0–80% of the box) before
+   overflow:hidden clips the rest — meaning the box's 90%/100% stops (the
+   actually-opaque part) fall entirely *below* the visible hero and never
+   render at all. The visible slice tops out at just 58% opacity (interp-
+   olated between the 66%/90% stops at the 80% mark), which reads as
+   "basically no fade." Bottom-anchoring guarantees the reverse: the box's
+   already-fully-opaque tail (90–100%) is what's showing right at the
+   hero's own bottom edge, so the crop line is always fully covered
+   regardless of the hero's actual height. It still scrolls away normally
+   afterward since it's `absolute` inside a normal-flow ancestor, not
+   `fixed` to the viewport.
+
+   No `transition:name` here: it's plain, un-transitioned "root" content,
+   not a shared-element group. It appears immediately at its correct final
+   position the instant the DOM swaps, rather than needing to be
+   choreographed against the hero image's own morph — with `root` now
+   forced above every named group (see ::view-transition-group(root)
+   above), it no longer needs to track the image's position/timing at all
+   to stay visually on top of it throughout the transition. */
 .project-hero-overlay {
   position: absolute;
-  inset: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
   z-index: 1;
+  pointer-events: none;
   background: linear-gradient(
-    to top,
-    rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 0.88) 16%,
-    rgba(0, 0, 0, 0.55) 42%,
-    rgba(0, 0, 0, 0.18) 72%,
-    rgba(0, 0, 0, 0) 100%
+    to bottom,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0) 66%,
+    rgba(0, 0, 0, 1) 90%,
+    rgba(0, 0, 0, 1) 100%
   );
 }
 
@@ -665,26 +867,46 @@ html.transition-simple::view-transition-new(root) {
   gap: 24px;
 }
 
+/* Icon-only circular button — same shape/sizing language as the lightbox's
+   prev/next/close buttons — but keeps its own background fill rather than
+   the lightbox's plain-transparent one: while the nav bar itself is still
+   transparent (floating over the hero image), the button needs its own
+   dark/blurred backing to stay legible against whatever's underneath.
+   Once .scrolled kicks in the whole header already has a background, so
+   this backs off below. */
 .back-link {
   position: relative;
-  display: inline-block;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
   color: #fff;
-  /* Same treatment as .toast — needed while the nav itself is still
-     transparent (floating over the hero image), so the button stays
-     legible against whatever's underneath. Once .scrolled kicks in the
-     whole header already has a background, so this backs off below. */
-  padding: 10px 16px;
   background: rgba(0, 0, 0, 0.4);
   backdrop-filter: blur(4px);
   border: 1px solid var(--line-on-ink);
-  border-radius: 8px;
+  border-radius: 50%;
   text-decoration: none;
+  /* opacity/transform are restated here on purpose: this shorthand
+     replaces the transition [data-reveal] sets up, so without them the
+     back button has no reveal transition at all and simply pops into
+     place instead of easing in with the rest of the intro. The 0.5s
+     delay used to live as an inline style on the element, but
+     transition-delay applies to every property in the list above, not
+     just the ones it was meant for — it was silently delaying the
+     hover feedback (border-color/color) by half a second too. Listing
+     per-property delays here instead, positionally matched to the
+     transition list, keeps the delay on opacity/transform only. */
   transition: background 0.2s ease, backdrop-filter 0.3s ease,
-    border-color 0.2s ease, color 0.15s ease;
+    border-color 0.15s ease, color 0.15s ease,
+    opacity var(--reveal-slow-dur) var(--reveal-slow-ease),
+    transform var(--reveal-slow-dur) var(--reveal-slow-ease);
+  transition-delay: 0s, 0s, 0s, 0s, 0.5s, 0.5s;
+}
+
+.back-link .icon-arrow {
+  width: 18px;
+  height: 18px;
 }
 
 .back-nav.scrolled .back-link {
@@ -693,14 +915,15 @@ html.transition-simple::view-transition-new(root) {
   border-color: transparent;
 }
 
-/* Higher specificity than .back-nav.scrolled .back-link above, so hover
-   always wins solid orange regardless of scroll state. */
+/* Matches the lightbox prev/next/close buttons' hover treatment
+   (border-color + color to orange, background untouched) rather than
+   a solid fill-flip, for a consistent icon-button language sitewide.
+   Higher specificity than .back-nav.scrolled .back-link above, so
+   hover always wins regardless of scroll state. */
 .back-nav.scrolled .back-link:hover,
 .back-link:hover {
-  background: var(--orange);
   border-color: var(--orange);
-  color: #000;
-  backdrop-filter: none;
+  color: var(--orange);
 }
 
 .back-nav-title {
@@ -724,12 +947,18 @@ html.transition-simple::view-transition-new(root) {
 
 .project-body {
   padding-block: 72px;
-  max-width: var(--measure);
+  width: 50%;
   font-size: 19px;
 }
 
 .project-body p {
   margin: 0 0 22px;
+}
+
+@media (max-width: 900px) {
+  .project-body {
+    width: 100%;
+  }
 }
 
 /* Dedicated sub-section header — used when a project folder has a
@@ -906,6 +1135,12 @@ html.transition-simple::view-transition-new(root) {
   font-size: 11px;
   letter-spacing: 0.1em;
   color: var(--muted-on-ink);
+}
+
+.lightbox-prev .icon-arrow,
+.lightbox-next .icon-arrow {
+  width: 18px;
+  height: 18px;
 }
 
 .lightbox-close,

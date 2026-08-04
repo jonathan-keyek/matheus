@@ -11,20 +11,51 @@ const work = allWork
 
 <Layout title="Matheus Peulen">
   <section class="hero">
-    <div class="hero-media">
-      <img src="/images/home-hero-image.jpg" alt="Abstract orange gradient background" data-hero-zoom />
+    <div class="hero-blobs" aria-hidden="true">
+      <svg class="hero-blobs-svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="blob-grad-a" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ff8a3d" />
+            <stop offset="100%" stop-color="#ff6a00" stop-opacity="0" />
+          </radialGradient>
+          <radialGradient id="blob-grad-b" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ff6a00" />
+            <stop offset="100%" stop-color="#d95a00" stop-opacity="0" />
+          </radialGradient>
+          <radialGradient id="blob-grad-c" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#d95a00" />
+            <stop offset="100%" stop-color="#b34400" stop-opacity="0" />
+          </radialGradient>
+          <filter id="hero-blob-blur" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="46" />
+          </filter>
+        </defs>
+        <g filter="url(#hero-blob-blur)">
+          <circle class="blob blob-1" cx="220" cy="240" r="400" fill="url(#blob-grad-a)" />
+          <circle class="blob blob-2" cx="1380" cy="160" r="360" fill="url(#blob-grad-b)" />
+          <circle class="blob blob-3" cx="800" cy="400" r="460" fill="url(#blob-grad-c)" />
+          <circle class="blob blob-4" cx="1480" cy="580" r="320" fill="url(#blob-grad-a)" />
+          <circle class="blob blob-5" cx="120" cy="600" r="300" fill="url(#blob-grad-b)" />
+        </g>
+      </svg>
     </div>
     <div class="hero-overlay"></div>
     <div class="wrap lettermark-row">
-      <a class="lettermark" href="/" aria-label="Matheus Peulen — Home">MP</a>
+      <div class="lettermark">
+        <img class="lettermark-mark" src="/images/matt-logo.png" alt="" />
+      </div>
     </div>
     <div class="wrap hero-content">
-      <h1 data-reveal>Matheus Peulen</h1>
+      <h1 class="hero-title" data-reveal>
+        <span class="hero-title-line">Matheus</span><span class="hero-title-line">Peulen</span>
+      </h1>
       <p class="lede" data-reveal>
         I'm a designer, illustrator, and motion graphics editor helping teams
         get their brand message in front of the right audience — on the
         feed, on the broadcast, and everywhere in between.
-        Reach out at <a class="underline-hover" data-copy-email href="mailto:matheusjohn.peulen@gmail.com">matheusjohn.peulen@gmail.com</a>.
+        <br />
+        <br />
+        <a class="underline-hover" data-copy-email href="mailto:matheusjohn.peulen@gmail.com">matheusjohn.peulen@gmail.com</a>
       </p>
       <div class="portrait-caption" data-reveal>
         <span>Graphic Design // Motion // Brand //</span>

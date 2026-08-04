@@ -32,7 +32,9 @@ const { title, role, year, summary, cover, coverPosition, gallery, sections } = 
 <Layout title={title} description={summary} image={cover}>
   <div class="back-nav" data-back-nav>
     <div class="wrap back-nav-inner">
-      <a class="back-link" data-reveal style="transition-delay: 0.1s" href="/">&larr; Home</a>
+      <a class="back-link" data-reveal="slow" href="/" aria-label="Back to home">
+        <span class="icon-arrow icon-arrow-left" aria-hidden="true"></span>
+      </a>
       <span class="back-nav-title">{title}</span>
     </div>
   </div>
@@ -46,19 +48,19 @@ const { title, role, year, summary, cover, coverPosition, gallery, sections } = 
         transition:name={`project-hero-${entry.id}`}
       />
     </div>
-    <div class="project-hero-overlay" transition:name="hero-overlay"></div>
+    <div class="project-hero-overlay"></div>
     <div class="wrap project-hero-content">
-      <h1 class="display-block" data-reveal style="transition-delay: 0.25s">{title}</h1>
+      <h1 class="display-block" data-reveal="slow" style="transition-delay: 0.3s">{title}</h1>
     </div>
   </section>
 
   <div class="wrap">
-    <div class="project-meta" data-reveal style="transition-delay: 0.4s">
+    <div class="project-meta" data-reveal="slow" style="transition-delay: 0.5s">
       <span>{role}</span>
       <span class="divider-dot"></span>
       <span>{year}</span>
     </div>
-    <div class="project-body" data-reveal style="transition-delay: 0.55s">
+    <div class="project-body" data-reveal="slow" style="transition-delay: 0.7s">
       <Content />
     </div>
   </div>

@@ -36,7 +36,10 @@
       "Bash(unzip -l \"ezgif-7969af3f9aa0836f-png-split.zip\")",
       "Bash(python3 -c \"from PIL import Image; im = Image.open\\('/Users/jonathan.keyek/Downloads/ezgif-7e8ad5d02b0f63d9.gif'\\); print\\('frames:', im.n_frames\\); print\\('size:', im.size\\)\")",
       "Bash(git -C /Users/jonathan.keyek/Downloads/matheus-portfolio status)",
-      "Bash(gh auth *)"
+      "Bash(gh auth *)",
+      "Bash(sips -g pixelWidth -g pixelHeight \"public/images/matt logo.png\")",
+      "Bash(sips -g hasAlpha \"public/images/matt logo.png\")",
+      "Read(//private/tmp/**)"
     ]
   }
 }
