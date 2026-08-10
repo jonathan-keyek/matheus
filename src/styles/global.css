@@ -431,7 +431,7 @@ html.transition-simple::view-transition-new(root) {
 ------------------------------------------------------------------ */
 .hero {
   position: relative;
-  min-height: 92vh;
+  height: 100vh;
   display: flex;
   align-items: flex-end;
   overflow: hidden;
@@ -543,7 +543,7 @@ html.transition-simple::view-transition-new(root) {
 .hero-content {
   position: relative;
   z-index: 2;
-  padding-block: 0 72px;
+  padding-block: 0 40px;
   width: 100%;
 }
 
