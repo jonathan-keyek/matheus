@@ -44,6 +44,7 @@ const { title, role, year, summary, cover, coverPosition, gallery, sections } = 
       <img
         src={cover}
         alt={`${title} — cover image`}
+        fetchpriority="high"
         style={coverPosition ? `object-position: ${coverPosition}` : undefined}
         transition:name={`project-hero-${entry.id}`}
       />

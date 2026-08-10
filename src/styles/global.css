@@ -65,6 +65,12 @@ a {
   color: inherit;
 }
 
+a,
+button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
 .wrap {
   max-width: 80vw;
   margin-inline: auto;
@@ -237,7 +243,8 @@ button:focus-visible {
   transition: transform 0.3s ease;
 }
 
-.underline-hover:focus-visible::after {
+.underline-hover:focus-visible::after,
+.underline-hover:active::after {
   transform: scaleX(1);
 }
 
@@ -420,6 +427,10 @@ html.transition-simple::view-transition-new(root) {
   }
 }
 
+.lettermark:active .lettermark-mark {
+  transform: scale(1.06);
+}
+
 @media (max-width: 900px) {
   .lettermark-mark {
     height: 40px;
@@ -432,6 +443,7 @@ html.transition-simple::view-transition-new(root) {
 .hero {
   position: relative;
   height: 100vh;
+  height: 100svh;
   display: flex;
   align-items: flex-end;
   overflow: hidden;
@@ -650,6 +662,18 @@ html.transition-simple::view-transition-new(root) {
   padding-block: 120px;
 }
 
+@media (max-width: 900px) {
+  .section {
+    padding-block: 72px;
+  }
+}
+
+@media (max-width: 520px) {
+  .section {
+    padding-block: 48px;
+  }
+}
+
 .section-head {
   margin-bottom: 32px;
   padding-bottom: 16px;
@@ -660,6 +684,12 @@ html.transition-simple::view-transition-new(root) {
   display: grid;
   grid-template-columns: 1fr;
   gap: 88px;
+}
+
+@media (max-width: 900px) {
+  .work-grid {
+    gap: 56px;
+  }
 }
 
 .work-card {
@@ -693,7 +723,9 @@ html.transition-simple::view-transition-new(root) {
 }
 
 .work-card:focus-visible .thumb::before,
-.mosaic-item:focus-visible::before {
+.mosaic-item:focus-visible::before,
+.work-card:active .thumb::before,
+.mosaic-item:active::before {
   opacity: 1;
 }
 
@@ -847,6 +879,12 @@ html.transition-simple::view-transition-new(root) {
   border-top: 1px solid var(--line-on-ink);
 }
 
+@media (max-width: 900px) {
+  .footer {
+    padding-block: 56px 28px;
+  }
+}
+
 .footer .wrap {
   text-align: center;
 }
@@ -885,6 +923,12 @@ html.transition-simple::view-transition-new(root) {
   justify-content: center;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+@media (max-width: 900px) {
+  .footer .legal {
+    margin-top: 32px;
+  }
 }
 
 /* ---------------------------------------------------------------
@@ -1104,6 +1148,14 @@ html.transition-simple::view-transition-new(root) {
   }
 }
 
+.back-nav.scrolled .back-link:active,
+.back-link:active {
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(4px);
+  border-color: var(--orange);
+  color: var(--orange);
+}
+
 .back-nav-title {
   font-family: var(--font-mono);
   font-size: 12px;
@@ -1136,6 +1188,11 @@ html.transition-simple::view-transition-new(root) {
 @media (max-width: 900px) {
   .project-body {
     width: 100%;
+    padding-block: 44px;
+  }
+
+  .project-intro .project-body {
+    padding-block: 20px 44px;
   }
 }
 
@@ -1171,6 +1228,13 @@ html.transition-simple::view-transition-new(root) {
 @media (max-width: 900px) {
   .work-section-head {
     max-width: 90vw;
+    margin: 64px auto 0;
+  }
+}
+
+@media (max-width: 520px) {
+  .work-section-head {
+    margin: 48px auto 0;
   }
 }
 
@@ -1217,6 +1281,16 @@ html.transition-simple::view-transition-new(root) {
   transition: transform 0.5s ease;
 }
 
+/* Without this, iOS Safari can intercept a tap on the bare <video>
+   element for native playback/fullscreen handling before the parent
+   button's click fires — the single most plausible cause of an
+   occasional "tap doesn't open the lightbox" on video tiles. Scoped to
+   video only (not folded into the shared img/video rule above) so
+   images keep their native long-press "Save Image" affordance. */
+.mosaic-item video {
+  pointer-events: none;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .mosaic-item:hover img,
   .mosaic-item:hover video {
@@ -1249,6 +1323,7 @@ html.transition-simple::view-transition-new(root) {
   .mosaic {
     --row-h: 400px;
     max-width: 90vw;
+    margin-block: 32px 56px;
   }
 }
 
@@ -1257,6 +1332,7 @@ html.transition-simple::view-transition-new(root) {
     --row-h: 300px;
     max-width: 94vw;
     gap: 8px;
+    margin-block: 24px 40px;
   }
 }
 
@@ -1351,6 +1427,13 @@ html.transition-simple::view-transition-new(root) {
   }
 }
 
+.lightbox-close:active,
+.lightbox-prev:active,
+.lightbox-next:active {
+  border-color: var(--orange);
+  color: var(--orange);
+}
+
 .lightbox-close {
   top: 24px;
   right: 24px;
@@ -1398,6 +1481,12 @@ html.transition-simple::view-transition-new(root) {
   text-transform: uppercase;
 }
 
+@media (max-width: 900px) {
+  .project-nav {
+    padding-block: 20px 36px;
+  }
+}
+
 .project-nav a {
   text-decoration: none;
   color: var(--muted-on-ink);
@@ -1407,6 +1496,10 @@ html.transition-simple::view-transition-new(root) {
   .project-nav a:hover {
     color: var(--paper);
   }
+}
+
+.project-nav a:active {
+  color: var(--paper);
 }
 
 /* ---------------------------------------------------------------
@@ -1473,4 +1566,22 @@ html.transition-simple::view-transition-new(root) {
   height: 40px;
   object-fit: contain;
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4));
+}
+
+/* ---------------------------------------------------------------
+   Mobile label legibility — every small mono/uppercase metadata
+   label sitewide is independently declared (no shared class to hook
+   a single override on), so this one consolidated bump lifts them
+   all together rather than editing seven separate rules.
+------------------------------------------------------------------ */
+@media (max-width: 520px) {
+  .eyebrow,
+  .work-card .meta-row,
+  .project-meta,
+  .hero .portrait-caption,
+  .project-nav,
+  .lightbox-caption,
+  .back-nav-title {
+    font-size: 13px;
+  }
 }

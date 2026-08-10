@@ -96,6 +96,49 @@ function initLightbox() {
   root.addEventListener('click', (event) => {
     if (event.target === root) close();
   });
+
+  // Swipe navigation (touch only). Horizontal-dominant delta so this
+  // doesn't fight vertical page scroll or a stray diagonal touch;
+  // multi-touch aborts immediately so a pinch-to-zoom gesture (2
+  // fingers) is never intercepted.
+  const SWIPE_THRESHOLD = 50; // px
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let touchTracking = false;
+
+  function onTouchStart(event) {
+    if (activeGroup.length <= 1 || event.touches.length !== 1) return;
+    touchStartX = event.touches[0].clientX;
+    touchStartY = event.touches[0].clientY;
+    touchTracking = true;
+  }
+
+  function onTouchMove(event) {
+    if (!touchTracking) return;
+    if (event.touches.length !== 1) {
+      touchTracking = false; // let a second finger fall through to native pinch-zoom
+      return;
+    }
+    const dx = event.touches[0].clientX - touchStartX;
+    const dy = event.touches[0].clientY - touchStartY;
+    // Only claim the gesture once it's committed horizontally — this is
+    // what stops it from fighting an intended vertical scroll.
+    if (Math.abs(dx) > Math.abs(dy)) event.preventDefault();
+  }
+
+  function onTouchEnd(event) {
+    if (!touchTracking) return;
+    touchTracking = false;
+    const touch = event.changedTouches[0];
+    const dx = touch.clientX - touchStartX;
+    const dy = touch.clientY - touchStartY;
+    if (Math.abs(dx) < SWIPE_THRESHOLD || Math.abs(dx) < Math.abs(dy)) return;
+    step(dx < 0 ? 1 : -1); // swipe left -> next, swipe right -> prev
+  }
+
+  root.addEventListener('touchstart', onTouchStart, { passive: true });
+  root.addEventListener('touchmove', onTouchMove, { passive: false });
+  root.addEventListener('touchend', onTouchEnd);
 }
 
 // Re-run on every ClientRouter transition too — the lightbox root and
