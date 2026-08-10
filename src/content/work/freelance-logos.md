@@ -1,0 +1,37 @@
+---
+title: "Freelance Logos"
+role: "Logo Design"
+year: "2024–2025"
+summary: "A collection of custom logo designs created for various freelance clients, exploring wordmarks, symbols, and brand identity systems."
+cover: "/images/work/freelance-logos/Logo draft one.png"
+coverPosition: "center"
+gallery:
+  - "/images/work/freelance-logos/Logo draft one.png"
+  - "/images/work/freelance-logos/ISSAGO$-Logodraft-1.png"
+  - "/images/work/freelance-logos/AI-Mockups-4.png"
+  - "/images/work/freelance-logos/Camp-E-Logo-Options-2024.jpg"
+  - "/images/work/freelance-logos/Chris_vice-Logo-Concept.jpg"
+  - "/images/work/freelance-logos/Church-logo-text-options-v2.png"
+  - "/images/work/freelance-logos/DSOMGDS-mockup.jpg"
+  - "/images/work/freelance-logos/Giorgios_logo-Draft (1).png"
+  - "/images/work/freelance-logos/HSR-Crosshatch.jpg"
+  - "/images/work/freelance-logos/HSR-Lockup-2.jpg"
+  - "/images/work/freelance-logos/HSR-Lockup-eagle.jpg"
+  - "/images/work/freelance-logos/KefiatMileHigh-Mockup-2.jpg"
+  - "/images/work/freelance-logos/Kleftes-1920-LogoDesign.jpg"
+  - "/images/work/freelance-logos/LIFT-mockup.png"
+  - "/images/work/freelance-logos/Logo-Draft-1920-2.jpg"
+  - "/images/work/freelance-logos/MERGE-logo_Draft-1- (1).jpg"
+  - "/images/work/freelance-logos/Mad-Greek_DIOGENES (1).png"
+  - "/images/work/freelance-logos/Mt-Tabor-Logo-options_4 (1).png"
+  - "/images/work/freelance-logos/ND-Lockup-2.jpg"
+  - "/images/work/freelance-logos/Overheard-Mockups.png"
+  - "/images/work/freelance-logos/PAREA-mockup-1.png"
+  - "/images/work/freelance-logos/PAREA-mockup-2.png"
+  - "/images/work/freelance-logos/PF-Lockup-FINAL.jpg"
+  - "/images/work/freelance-logos/Screen Shot 2026-08-03 at 4.46.25 PM.png"
+  - "/images/work/freelance-logos/elevation-elite_Draft-examples.jpg"
+order: 4.5
+---
+
+Custom logo and branding explorations for various freelance projects.
